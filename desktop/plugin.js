@@ -3,7 +3,7 @@
 
 
 // desktop/src/plugin.js
-import { jsx as jsx8 } from "react/jsx-runtime";
+import { jsx as jsx10 } from "react/jsx-runtime";
 import { host as host3 } from "@hermes/plugin-sdk";
 
 // hermes-ui-kit/src/tokens.js
@@ -260,7 +260,7 @@ function registerPage(ctx, opts) {
   const { id, route, label, codicon, render, css, palette = [], keybinds = [], status, extra = [] } = opts;
   installStyles(ctx, id, css);
   const open = () => host.navigate(route);
-  const list = [
+  const list2 = [
     { id: "page", area: ROUTES_AREA, data: { path: route }, render },
     { id: "nav", area: SIDEBAR_NAV_AREA, data: { path: route, label, codicon } },
     ...palette.map((p, i) => ({
@@ -283,11 +283,11 @@ function registerPage(ctx, opts) {
     ...status ? [{ id: "status", area: STATUSBAR_AREAS[status.side || "right"], order: status.order, render: status.render }] : [],
     ...extra
   ];
-  return ctx.registerMany(list);
+  return ctx.registerMany(list2);
 }
 
 // desktop/src/room.jsx
-import { useCallback as useCallback2, useEffect as useEffect4, useLayoutEffect, useMemo, useRef as useRef4, useState as useState3 } from "react";
+import { useCallback as useCallback2, useEffect as useEffect6, useLayoutEffect, useMemo as useMemo3, useRef as useRef6, useState as useState5 } from "react";
 import { atom, captureGatewayFileDownload, host as host2, useValue } from "@hermes/plugin-sdk";
 
 // desktop/src/quick-check.js
@@ -411,15 +411,15 @@ function instantRead(body) {
       add({ start, end: start + quote.length, quote, issue: rule.issue, kind: rule.kind });
     }
   }
-  const list = sentences(body);
-  for (let i = 0; i < list.length; i++) {
-    const hit = contrastAt(body, list[i], list[i + 1]);
+  const list2 = sentences(body);
+  for (let i = 0; i < list2.length; i++) {
+    const hit = contrastAt(body, list2[i], list2[i + 1]);
     if (hit) add({ ...hit, quote: body.slice(hit.start, hit.end), issue: CONTRAST, kind: "contrast" });
   }
   marks.sort((a, b) => a.start - b.start || b.end - a.end);
   const kept = [];
   for (const mark of marks) if (!kept.length || mark.start >= kept[kept.length - 1].end) kept.push(mark);
-  for (const s of list) {
+  for (const s of list2) {
     const text = body.slice(s.start, s.end), n = text.split(/\s+/).length;
     if (n <= longSentence) continue;
     if (inQuote(s.start, s.end) * 2 > s.end - s.start) {
@@ -436,10 +436,10 @@ var QUESTIONS = "Each note is a suggestion. Leave any passage that already sound
 function summarize(found, quoted = 0) {
   const counts = found.reduce((all, mark) => ({ ...all, [mark.kind]: (all[mark.kind] || 0) + 1 }), {});
   const parts = Object.entries(counts).map(([kind, count]) => `${count} ${NAMES[kind][count === 1 ? 0 : 1]}`);
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+  const list2 = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
   const left = quoted ? ` Words inside quotation marks are left alone (${quoted} ${quoted === 1 ? "spot" : "spots"} here).` : "";
   if (!found.length) return `Nothing obvious to question.${left} The careful read is still yours, or ask the editor for a deeper pass.`;
-  return `Found ${list}.${left} ${QUESTIONS}`;
+  return `Found ${list2}.${left} ${QUESTIONS}`;
 }
 
 // desktop/src/walk.js
@@ -576,9 +576,9 @@ function findTargets(query, targets, { limit = 7, figures = null } = {}) {
 }
 function stemHit(tok, ...sets) {
   if (tok.length < 5) return false;
-  const stem = tok.replace(/(ings|ing|ers|er|ed|es|s|ly)$/, "");
-  if (stem.length < 4) return false;
-  for (const set of sets) for (const w of set) if (w.startsWith(stem)) return true;
+  const stem2 = tok.replace(/(ings|ing|ers|er|ed|es|s|ly)$/, "");
+  if (stem2.length < 4) return false;
+  for (const set of sets) for (const w of set) if (w.startsWith(stem2)) return true;
   return false;
 }
 function libraryMenu(targets, add) {
@@ -629,8 +629,8 @@ function screen(options, original = "", field = "text") {
       kept.push(o);
       continue;
     }
-    const m = added[0], words2 = m.quote.length > 60 ? `${m.quote.slice(0, 57).trimEnd()}…` : m.quote;
-    dropped.push({ ...typeof o === "string" ? { [field]: o } : o, flag: `${ADDS[m.kind] || "Adds a habit Quick check flags"}: “${words2}”` });
+    const m = added[0], words3 = m.quote.length > 60 ? `${m.quote.slice(0, 57).trimEnd()}…` : m.quote;
+    dropped.push({ ...typeof o === "string" ? { [field]: o } : o, flag: `${ADDS[m.kind] || "Adds a habit Quick check flags"}: “${words3}”` });
   }
   return { kept, dropped };
 }
@@ -736,16 +736,16 @@ function lemmaCandidates(word) {
   if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) add(w.slice(0, -1), "s");
   if (w.endsWith("ied") && w.length > 4) add(`${w.slice(0, -3)}y`, "ed");
   if (w.endsWith("ed") && w.length > 3) {
-    const stem = w.slice(0, -2);
-    if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2]) add(stem.slice(0, -1), "ed");
-    add(stem, "ed");
-    add(`${stem}e`, "ed");
+    const stem2 = w.slice(0, -2);
+    if (stem2.length > 2 && stem2[stem2.length - 1] === stem2[stem2.length - 2]) add(stem2.slice(0, -1), "ed");
+    add(stem2, "ed");
+    add(`${stem2}e`, "ed");
   }
   if (w.endsWith("ing") && w.length > 4) {
-    const stem = w.slice(0, -3);
-    if (stem.length > 2 && stem[stem.length - 1] === stem[stem.length - 2]) add(stem.slice(0, -1), "ing");
-    add(stem, "ing");
-    add(`${stem}e`, "ing");
+    const stem2 = w.slice(0, -3);
+    if (stem2.length > 2 && stem2[stem2.length - 1] === stem2[stem2.length - 2]) add(stem2.slice(0, -1), "ing");
+    add(stem2, "ing");
+    add(`${stem2}e`, "ing");
   }
   if (w.endsWith("ier") && w.length > 4) add(`${w.slice(0, -3)}y`, "er");
   if (w.endsWith("iest") && w.length > 5) add(`${w.slice(0, -4)}y`, "est");
@@ -816,9 +816,9 @@ function lookupInShards(selection, getShard) {
     if (!entry) continue;
     const allowed = SUFFIX_POS[suffix] || SUFFIX_POS[""];
     const groups = [];
-    for (const [pos, gloss, words2] of entry) {
+    for (const [pos, gloss, words3] of entry) {
       if (!allowed.includes(pos)) continue;
-      const shown2 = words2.filter((w) => !(pos === "v" && w.includes(" "))).map((w) => irregular === lemma ? w : suffix === "ed" && pos === "v" ? pastForm(w) : applySuffix(w, suffix)).filter((w) => !!w).map((w) => matchCase(query, w)).filter((w) => w.toLowerCase() !== lower);
+      const shown2 = words3.filter((w) => !(pos === "v" && w.includes(" "))).map((w) => irregular === lemma ? w : suffix === "ed" && pos === "v" ? pastForm(w) : applySuffix(w, suffix)).filter((w) => !!w).map((w) => matchCase(query, w)).filter((w) => w.toLowerCase() !== lower);
       if (shown2.length) groups.push({ pos, gloss, words: shown2 });
     }
     if (groups.length) return { query, lemma, groups };
@@ -864,9 +864,9 @@ function createThesaurus(fetchShard) {
       if (irregular) await load(shardKey(irregular));
       return lookupInShards(selection, (key2) => shards.get(key2));
     },
-    async prefetch(words2) {
+    async prefetch(words3) {
       const keys = /* @__PURE__ */ new Set();
-      for (const word of words2) {
+      for (const word of words3) {
         const q = normalizeSelection(word);
         if (q) keys.add(shardKey(q));
         if (keys.size >= 40) break;
@@ -923,7 +923,18 @@ var COPY = {
     bring: "Bring in",
     talk: "Talk it through",
     quick: "Quick check",
-    library: "All methods"
+    library: "All methods",
+    draft: "Draft first"
+  },
+  // Drafting mode (0.2): the page stays clear of marks and notes until the writer says they are done.
+  draft: {
+    title: "You are drafting",
+    line: "The page stays clear: no marks, no notes and no editor until you say you are done.",
+    done: "I'm done",
+    working: "Opening your read",
+    quiet: "Drafting. The editor is quiet.",
+    notice: "You are drafting, so the editor stays quiet. Press I'm done to see its read.",
+    after: "When you press I'm done, the Quick check opens on what you wrote. You can ask the editor for a read whenever you want one."
   },
   blank: {
     title: "Start writing, or pick a way in",
@@ -994,7 +1005,9 @@ var ICON = {
   cut: "M6 6a3 3 0 1 0 0 .01 M6 18a3 3 0 1 0 0 .01 M8.1 8.1L20 20 M8.1 15.9L20 4",
   figures: "M9 11l-6 6v3h9l3-3 M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4",
   opps: "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M16.2 7.8l-2.1 6.4-6.4 2.1 2.1-6.4z",
-  library: "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01"
+  library: "M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01",
+  draft: "M9.9 9.9a3 3 0 1 0 4.2 4.2 M10.7 5.1A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.7 2.7 M6.6 6.6A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6 M2 2l20 20",
+  keep: "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
 };
 var plural2 = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 function libraryLabel(n) {
@@ -1005,7 +1018,7 @@ function quickLabel(n) {
   const count = Math.max(0, Math.floor(Number(n) || 0));
   return count === 0 ? `${COPY.desk.quick}: nothing to look at` : `${COPY.desk.quick}: ${plural2(count, "thing", "things")} to look at`;
 }
-function deskRows({ quickCount = 0, canRead = true, canAsk = true, canRewrite = false, canTalk = false, canBringIn = true, busy = false, modKey: modKey2 = "Ctrl E", methodCount = 0 } = {}) {
+function deskRows({ quickCount = 0, canRead = true, canAsk = true, canRewrite = false, canTalk = false, canBringIn = true, canDraft = false, busy = false, modKey: modKey2 = "Ctrl E", methodCount = 0 } = {}) {
   const rows = [];
   if (canRead || busy) rows.push({
     id: "read",
@@ -1024,6 +1037,7 @@ function deskRows({ quickCount = 0, canRead = true, canAsk = true, canRewrite = 
   if (canRewrite) rows.push({ id: "rewrite", label: COPY.desk.rewrite, short: COPY.desk.rewrite, tight: "Rewrite", icon: "type" });
   if (canBringIn) rows.push({ id: "bring", label: COPY.desk.bring, short: COPY.desk.bring, tight: COPY.desk.bring, icon: "bring" });
   if (canTalk) rows.push({ id: "talk", label: COPY.desk.talk, short: COPY.desk.talk, tight: COPY.desk.talk, icon: "talk" });
+  if (canDraft) rows.push({ id: "draft", label: COPY.desk.draft, short: COPY.desk.draft, tight: COPY.desk.draft, icon: "draft" });
   const count = Math.max(0, Math.floor(Number(quickCount) || 0));
   rows.push({ id: "quick", label: quickLabel(count), short: COPY.desk.quick, tight: count ? `${COPY.desk.quick}: ${count.toLocaleString("en-US")}` : COPY.desk.quick, icon: "quick", count });
   return rows;
@@ -1033,8 +1047,8 @@ function clock(seconds) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 var PHASES = ["sending", "reading", "checking"];
-function progressLine({ phase, words: words2, elapsed, sections } = {}) {
-  const n = Math.max(0, Math.floor(Number(words2) || 0));
+function progressLine({ phase, words: words3, elapsed, sections } = {}) {
+  const n = Math.max(0, Math.floor(Number(words3) || 0));
   const label = (p) => p === "sending" ? `${COPY.read.sending} ${plural2(n, "word", "words")}` : p === "reading" ? `${COPY.read.reading} ${clock(elapsed)}` : COPY.read.checking;
   const at = PHASES.indexOf(phase);
   const steps = at < 0 ? [{ phase: null, text: COPY.read.starting, done: false }] : PHASES.slice(0, at + 1).map((p, i) => ({ phase: p, text: i < at ? doneLabel(p, n) : label(p), done: i < at }));
@@ -1049,7 +1063,7 @@ function progressLine({ phase, words: words2, elapsed, sections } = {}) {
 function doneLabel(p, n) {
   return p === "sending" ? `Sent ${plural2(n, "word", "words")}` : "Your model has read it";
 }
-var FLAG = (list) => Array.isArray(list) ? list.filter((x) => typeof x === "string" && x.trim()) : [];
+var FLAG = (list2) => Array.isArray(list2) ? list2.filter((x) => typeof x === "string" && x.trim()) : [];
 function readView(result) {
   const r = result && typeof result === "object" ? result : {};
   const changes = (Array.isArray(r.changes) ? r.changes : []).filter((c) => c && typeof c === "object" && (c.change || c.quote)).map((c, i) => ({ ...c, rank: Number.isFinite(c.rank) ? c.rank : i + 1 })).sort((a, b) => a.rank - b.rank).slice(0, 5).map((c, i) => ({ ...c, n: i + 1, kind: typeof c.kind === "string" ? c.kind : "", headline: String(c.change || c.quote || "").trim(), try: typeof c.try === "string" ? c.try : "", flags: FLAG(c.unsupported) }));
@@ -1091,12 +1105,12 @@ function genreLine(genre) {
 }
 function partialChanges(result) {
   const r = result && typeof result === "object" ? result : {};
-  const list = Array.isArray(r.changes) ? r.changes : Array.isArray(r.sections) ? r.sections.flatMap((s) => s && Array.isArray(s.changes) ? s.changes : []) : [];
-  return list.filter((c) => c && typeof c === "object" && (c.change || c.quote)).slice(0, 5).map((c) => ({ headline: String(c.change || c.quote || "").trim(), kind: typeof c.kind === "string" ? c.kind : "" }));
+  const list2 = Array.isArray(r.changes) ? r.changes : Array.isArray(r.sections) ? r.sections.flatMap((s) => s && Array.isArray(s.changes) ? s.changes : []) : [];
+  return list2.filter((c) => c && typeof c === "object" && (c.change || c.quote)).slice(0, 5).map((c) => ({ headline: String(c.change || c.quote || "").trim(), kind: typeof c.kind === "string" ? c.kind : "" }));
 }
 function addsLine(flags) {
-  const list = FLAG(flags);
-  return list.length ? `${COPY.read.adds} ${list.join(", ")}` : "";
+  const list2 = FLAG(flags);
+  return list2.length ? `${COPY.read.adds} ${list2.join(", ")}` : "";
 }
 function sentenceAt(body, at) {
   const b = String(body || ""), n = b.length;
@@ -1121,14 +1135,15 @@ function sentenceAt(body, at) {
 // desktop/src/desk.jsx
 import { Fragment, jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
 var Icon = ({ name }) => /* @__PURE__ */ jsx3("svg", { className: "cl-i", viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false", children: /* @__PURE__ */ jsx3("path", { d: ICON[name] || "" }) });
-function Desk({ quickCount = 0, canRead = true, canAsk = true, canRewrite = false, canTalk = false, canBringIn = true, busy = false, resting = true, narrow = false, compact = false, modKey: modKey2 = "Ctrl E", methodCount = 0, onLibrary, onRead, onPanel, onAsk, onRewrite, onBringIn, onTalk, onQuick, onFigures, onOpps }) {
-  const all = deskRows({ quickCount, canRead, canAsk, canRewrite, canTalk, canBringIn, busy, modKey: modKey2, methodCount: onLibrary ? methodCount : 0 });
-  const act = { library: onLibrary, read: onRead, figures: onFigures, opps: onOpps, ask: onAsk, rewrite: onRewrite, bring: onBringIn, talk: onTalk, quick: onQuick };
+function Desk({ quickCount = 0, canRead = true, canAsk = true, canRewrite = false, canTalk = false, canBringIn = true, canDraft = false, busy = false, resting = true, narrow = false, compact = false, modKey: modKey2 = "Ctrl E", methodCount = 0, onLibrary, onDraft, onRead, onPanel, onAsk, onRewrite, onBringIn, onTalk, onQuick, onFigures, onOpps }) {
+  const all = deskRows({ quickCount, canRead, canAsk, canRewrite, canTalk, canBringIn, canDraft: canDraft && !!onDraft, busy, modKey: modKey2, methodCount: onLibrary ? methodCount : 0 });
+  const act = { draft: onDraft, library: onLibrary, read: onRead, figures: onFigures, opps: onOpps, ask: onAsk, rewrite: onRewrite, bring: onBringIn, talk: onTalk, quick: onQuick };
   const faded = !resting;
   if (narrow) {
-    const rows2 = all.filter((r) => r.id !== "library");
+    const rows2 = all.filter((r) => r.id !== "library" && r.id !== "draft");
     const lib = all.find((r) => r.id === "library");
-    const beside = [...rows2[0] && rows2[0].id === "read" && rows2[0].beside || [], ...lib ? [lib] : []];
+    const draft = all.find((r) => r.id === "draft");
+    const beside = [...rows2[0] && rows2[0].id === "read" && rows2[0].beside || [], ...lib ? [lib] : [], ...draft ? [draft] : []];
     return /* @__PURE__ */ jsxs3(Fragment, { children: [
       beside.length ? /* @__PURE__ */ jsx3("div", { className: "cl-desk-strip", "data-faded": faded ? "" : void 0, inert: faded || void 0, children: beside.map((x) => /* @__PURE__ */ jsxs3("button", { type: "button", className: "cl-desk-side", "data-id": x.id, onClick: () => act[x.id] && act[x.id](), children: [
         /* @__PURE__ */ jsx3(Icon, { name: x.icon }),
@@ -1191,6 +1206,17 @@ function Desk({ quickCount = 0, canRead = true, canAsk = true, canRewrite = fals
     r.key ? /* @__PURE__ */ jsx3("kbd", { className: "cl-desk-key", children: r.key }) : null
   ] }, r.id)) });
 }
+function DraftingNote({ busy = false, onDone }) {
+  return /* @__PURE__ */ jsxs3("div", { className: "cl-desk-drafting", role: "region", "aria-label": COPY.draft.title, children: [
+    /* @__PURE__ */ jsxs3("div", { className: "cl-desk-dhead", children: [
+      /* @__PURE__ */ jsx3(Icon, { name: "draft" }),
+      /* @__PURE__ */ jsx3("b", { children: COPY.draft.title })
+    ] }),
+    /* @__PURE__ */ jsx3("p", { children: COPY.draft.line }),
+    /* @__PURE__ */ jsx3("p", { className: "cl-desk-after", children: COPY.draft.after }),
+    /* @__PURE__ */ jsx3("button", { type: "button", className: "cl-desk-done", disabled: busy || void 0, "aria-busy": busy || void 0, onClick: () => onDone && onDone(), children: busy ? COPY.draft.working : COPY.draft.done })
+  ] });
+}
 var CSS = `
 .cl-desk{display:grid;transition:opacity 200ms ease;font-family:var(--cl-sans)}
 .cl-desk[data-faded],.cl-desk-bar[data-faded]{opacity:0;pointer-events:none}
@@ -1212,7 +1238,7 @@ var CSS = `
 .cl-desk-strip{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:4px;background:var(--cl-surface);border-radius:var(--cl-radius);box-shadow:var(--cl-shadow);transition:opacity 200ms ease;font-family:var(--cl-sans)}
 .cl-desk-strip[data-faded]{opacity:0;pointer-events:none}
 .cl-desk-strip .cl-desk-side{justify-content:center}
-.cl-desk-strip .cl-desk-side[data-id=library]{grid-column:1/-1}
+.cl-desk-strip .cl-desk-side[data-id=library],.cl-desk-strip .cl-desk-side[data-id=draft]{grid-column:1/-1}
 .cl-desk-row[data-id=library] .cl-desk-label{font-variant-numeric:tabular-nums}
 .cl-desk-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;font:inherit;font-size:14px;font-weight:500;line-height:1.3;color:var(--cl-ink);background:none;border:0;padding:10px 12px;cursor:pointer;text-align:left;transition:background-color 120ms ease}
 .cl-desk-row:hover{background:var(--cl-wash)}
@@ -1237,7 +1263,15 @@ var CSS = `
 .cl-desk[data-compact] .cl-desk-row{width:auto;min-height:32px;padding:6px 9px;gap:7px;font-size:13px;border-radius:var(--cl-radius)}
 .cl-desk[data-compact] .cl-desk-key{margin-left:2px;padding:1px 5px}
 .cl-desk button:focus-visible,.cl-desk-bar button:focus-visible,.cl-desk-strip button:focus-visible{outline:2px solid var(--cl-accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.cl-desk,.cl-desk-bar,.cl-desk-read,.cl-desk-row,.cl-desk-side{transition:none}}
+.cl-desk-drafting{display:grid;gap:8px;justify-items:start;padding:14px 0 12px;border-top:1px solid var(--cl-stroke);border-bottom:1px solid var(--cl-stroke);font-family:var(--cl-sans)}
+.cl-desk-dhead{display:flex;align-items:center;gap:9px;font-size:14px}
+.cl-desk-drafting p{margin:0;font-size:13.5px;line-height:1.55}
+.cl-desk-drafting .cl-desk-after{font-size:13px}
+.cl-desk-done{width:100%;font:inherit;font-size:14px;font-weight:600;line-height:1.3;color:var(--cl-accent);background:none;border:0;border-radius:var(--cl-radius);box-shadow:inset 0 0 0 1.5px var(--cl-accent);padding:10px 12px;margin-top:4px;cursor:pointer;text-align:center;transition:background-color 120ms ease}
+.cl-desk-done:hover{background:var(--cl-wash)}
+.cl-desk-done:disabled{cursor:default;background:var(--cl-wash)}
+.cl-desk-done:focus-visible{outline:2px solid var(--cl-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cl-desk-done,.cl-desk,.cl-desk-bar,.cl-desk-read,.cl-desk-row,.cl-desk-side{transition:none}}
 `;
 
 // desktop/src/welcome.jsx
@@ -1300,8 +1334,8 @@ var CSS2 = `
 
 // desktop/src/read.jsx
 import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
-function ReadProgress({ phase, words: words2, elapsed, sections, partial, onStop }) {
-  const p = progressLine({ phase, words: words2, elapsed, sections });
+function ReadProgress({ phase, words: words3, elapsed, sections, partial, onStop }) {
+  const p = progressLine({ phase, words: words3, elapsed, sections });
   const first = partialChanges(partial);
   return /* @__PURE__ */ jsxs5("section", { className: "cl-note cl-read-progress", "aria-labelledby": "cl-read-now", children: [
     /* @__PURE__ */ jsx5("ol", { className: "cl-read-steps", children: p.steps.map((s, i) => {
@@ -1329,8 +1363,8 @@ function ReadProgress({ phase, words: words2, elapsed, sections, partial, onStop
     ] }) })
   ] });
 }
-function Flags({ list }) {
-  const line = addsLine(list);
+function Flags({ list: list2 }) {
+  const line = addsLine(list2);
   return line ? /* @__PURE__ */ jsxs5("p", { className: "cl-read-flag", children: [
     /* @__PURE__ */ jsx5(Icon, { name: "alert" }),
     /* @__PURE__ */ jsx5("span", { children: line })
@@ -1701,12 +1735,967 @@ function createMemory(limit = 50) {
 }
 var MEMORY = createMemory(50);
 
+// desktop/src/keepers.jsx
+import { useEffect as useEffect4, useMemo, useRef as useRef4, useState as useState3 } from "react";
+
+// desktop/src/keepers.js
+var MAX_KEEPER = 1200;
+function keepable(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t) return { ok: false, why: "Select a sentence first, then keep it." };
+  if (t.split(" ").length < 3) return { ok: false, why: "Keep a whole sentence, not a word or two." };
+  if (t.length > MAX_KEEPER) return { ok: false, why: `Keep a sentence or two. A kept line holds at most ${MAX_KEEPER.toLocaleString("en-US")} characters.` };
+  return { ok: true, why: "" };
+}
+var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+var SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function monthLabel(seconds) {
+  const d = new Date(Number(seconds) * 1e3);
+  return Number.isNaN(d.getTime()) ? "Earlier" : `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function dayLabel(seconds) {
+  const d = new Date(Number(seconds) * 1e3);
+  return Number.isNaN(d.getTime()) ? "" : `${SHORT[d.getMonth()]} ${d.getDate()}`;
+}
+function fromLine(k) {
+  const day = dayLabel(k && k.created);
+  const title = k && k.piece_title ? `From ${k.piece_title}` : "";
+  return [title, day].filter(Boolean).join(", ");
+}
+function groupByMonth(keepers) {
+  const out = [];
+  for (const k of keepers || []) {
+    const label = monthLabel(k.created);
+    const last = out[out.length - 1];
+    if (last && last.label === label) last.items.push(k);
+    else out.push({ label, items: [k] });
+  }
+  return out;
+}
+function filterKeepers(keepers, query) {
+  const words3 = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words3.length) return keepers || [];
+  return (keepers || []).filter((k) => {
+    const hay = `${k.text} ${k.piece_title || ""}`.toLowerCase();
+    return words3.every((w) => hay.includes(w));
+  });
+}
+var FILTER_FROM = 8;
+function countLine(n) {
+  return n === 1 ? "One sentence kept" : `${n.toLocaleString("en-US")} sentences kept`;
+}
+
+// desktop/src/keepers.jsx
+import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
+function KeepersSheet({ io, piece, here = "", onClose, onCount }) {
+  const [list2, setList] = useState3(null);
+  const [text, setText] = useState3("");
+  const [query, setQuery] = useState3("");
+  const [ask, setAsk] = useState3(null);
+  const [busy, setBusy] = useState3(false);
+  const [status, setStatus] = useState3(null);
+  const boxRef = useRef4(null);
+  const pieceId = piece && !piece.local && !piece.cached ? piece.id : void 0;
+  useEffect4(() => {
+    let live = true;
+    io.rest("/keepers").then((r) => {
+      if (live) {
+        setList(r.keepers);
+        onCount && onCount(r.keepers.length);
+      }
+    }).catch((e) => {
+      if (live) {
+        setList([]);
+        setStatus({ ok: false, text: io.errorOf(e).detail });
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  async function add(words3) {
+    const check = keepable(words3);
+    if (!check.ok) {
+      setStatus({ ok: false, text: check.why });
+      return false;
+    }
+    setBusy(true);
+    setStatus(null);
+    try {
+      const k = await io.post("/keepers", { text: words3, piece_id: pieceId });
+      setList((l) => {
+        const next = [k, ...l || []];
+        onCount && onCount(next.length);
+        return next;
+      });
+      setStatus({ ok: true, text: "Kept." });
+      return true;
+    } catch (e) {
+      setStatus({ ok: false, text: io.errorOf(e).detail });
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function remove(id) {
+    setBusy(true);
+    setStatus(null);
+    try {
+      const r = await io.post(`/keepers/${id}/remove`);
+      setList(r.keepers);
+      setAsk(null);
+      onCount && onCount(r.keepers.length);
+      setStatus({ ok: true, text: "Taken out of your keepers." });
+    } catch (e) {
+      setStatus({ ok: false, text: io.errorOf(e).detail });
+    } finally {
+      setBusy(false);
+    }
+  }
+  const shown2 = useMemo(() => filterKeepers(list2 || [], query), [list2, query]);
+  const groups = useMemo(() => groupByMonth(shown2), [shown2]);
+  const total = list2 ? list2.length : 0;
+  const hereWords = String(here || "").replace(/\s+/g, " ").trim();
+  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet cl-keep", role: "dialog", "aria-label": "Keepers", children: [
+    /* @__PURE__ */ jsx7("h2", { children: "Keepers" }),
+    /* @__PURE__ */ jsx7("p", { children: "Sentences you are proud of, kept across every piece. The editor never reads them, and they stay if you delete the piece they came from." }),
+    /* @__PURE__ */ jsxs7("div", { className: "cl-keep-add", children: [
+      /* @__PURE__ */ jsx7("label", { className: "cl-label2", htmlFor: "cl-keep-box", children: "Add a sentence" }),
+      /* @__PURE__ */ jsx7("textarea", { id: "cl-keep-box", ref: boxRef, className: "cl-field-input cl-pastebox cl-keep-box", rows: 3, value: text, onChange: (e) => setText(e.target.value), placeholder: "Type or paste a sentence you want to keep." }),
+      /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
+        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", disabled: busy || !text.trim(), onClick: async () => {
+          if (await add(text)) {
+            setText("");
+            boxRef.current && boxRef.current.focus();
+          }
+        }, children: "Keep it" }),
+        hereWords && keepable(hereWords).ok ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, onClick: () => add(hereWords), children: "Keep the sentence at my cursor" }) : null
+      ] }),
+      hereWords && keepable(hereWords).ok ? /* @__PURE__ */ jsxs7("p", { className: "cl-keep-here", children: [
+        "At your cursor: ",
+        hereWords
+      ] }) : null
+    ] }),
+    status ? /* @__PURE__ */ jsx7("p", { className: "cl-status", role: "status", children: /* @__PURE__ */ jsx7("span", { children: status.text }) }) : null,
+    list2 && list2.length ? /* @__PURE__ */ jsxs7("div", { className: "cl-keep-head", children: [
+      /* @__PURE__ */ jsx7("b", { children: countLine(total) }),
+      total >= FILTER_FROM ? /* @__PURE__ */ jsx7("input", { className: "cl-field-input cl-keep-find", type: "search", value: query, onChange: (e) => setQuery(e.target.value), placeholder: "Find a word", "aria-label": "Find in your keepers" }) : null
+    ] }) : null,
+    groups.map((g) => /* @__PURE__ */ jsxs7("section", { "aria-label": g.label, children: [
+      /* @__PURE__ */ jsx7("h3", { children: g.label }),
+      /* @__PURE__ */ jsx7("ul", { className: "cl-keep-list", children: g.items.map((k) => /* @__PURE__ */ jsxs7("li", { className: "cl-keep-item", children: [
+        /* @__PURE__ */ jsx7("p", { className: "cl-keep-text", children: k.text }),
+        /* @__PURE__ */ jsx7("span", { className: "cl-keep-from", children: fromLine(k) }),
+        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, "aria-label": `Take out: ${k.text.slice(0, 60)}`, onClick: () => setAsk(k.id), children: "Take out" }),
+        ask === k.id ? /* @__PURE__ */ jsxs7("div", { className: "cl-confirm", role: "alertdialog", "aria-label": "Take out of your keepers", children: [
+          /* @__PURE__ */ jsx7("p", { children: "Take this sentence out of your keepers? It is erased from The Clearing's saved data. Your pieces are not touched." }),
+          /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
+            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "danger", disabled: busy, onClick: () => remove(k.id), autoFocus: true, children: "Take it out" }),
+            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, onClick: () => setAsk(null), children: "Keep it" })
+          ] })
+        ] }) : null
+      ] }, k.id)) })
+    ] }, g.label)),
+    list2 && !list2.length ? /* @__PURE__ */ jsx7("p", { className: "cl-keep-empty", children: "Nothing kept yet. Select a sentence in your piece and press Keep, or add one above." }) : null,
+    list2 && list2.length && !shown2.length ? /* @__PURE__ */ jsx7("p", { className: "cl-keep-empty", children: "No kept sentence has those words." }) : null,
+    /* @__PURE__ */ jsx7("div", { className: "cl-row", children: /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }) })
+  ] });
+}
+var CSS5 = `
+.cl-sheet.cl-keep{width:min(640px,100%)}
+.cl-keep-add{margin-top:14px}
+.cl-keep-box{min-height:74px;resize:vertical}
+.cl-keep-here{font-family:var(--cl-page);font-size:14.5px;line-height:1.5;margin:8px 0 0 !important;padding-left:10px;box-shadow:inset 2px 0 0 var(--cl-stroke);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cl-keep-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}
+.cl-keep-head b{font-size:13.5px;font-weight:600}
+.cl-keep-find{width:min(220px,100%);margin-top:0}
+.cl-keep-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cl-keep-item{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:start;padding:10px 12px;border-radius:var(--cl-radius);box-shadow:inset 2px 0 0 var(--cl-accent)}
+.cl-keep-item:hover{background:var(--cl-wash)}
+.cl-sheet .cl-keep-text{font-family:var(--cl-page);font-size:16px;line-height:1.5;margin:0;grid-column:1}
+.cl-keep-from{font-size:12.5px;grid-column:1}
+.cl-keep-item > .cl-btn{grid-row:1 / span 2;grid-column:2}
+.cl-keep-item .cl-confirm{grid-column:1 / -1}
+.cl-sheet .cl-keep-empty{margin-top:18px}
+@media (prefers-reduced-motion:reduce){.cl-keep-item{transition:none}}
+`;
+
+// desktop/src/practice.jsx
+import { useEffect as useEffect5, useMemo as useMemo2, useRef as useRef5, useState as useState4 } from "react";
+
+// desktop/src/text.js
+function wordCount(text) {
+  const t = String(text || "").trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+function plural3(n, one, many) {
+  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+}
+function editSpan(before, after) {
+  let p = 0;
+  const max = Math.min(before.length, after.length);
+  while (p < max && before[p] === after[p]) p++;
+  let s = 0;
+  while (s < max - p && before[before.length - 1 - s] === after[after.length - 1 - s]) s++;
+  return { start: p, oldEnd: before.length - s, newEnd: after.length - s, delta: after.length - before.length };
+}
+function followEdit(marks, before, after) {
+  if (before === after) return marks;
+  const span = editSpan(before, after);
+  return marks.map((m) => {
+    if (m.changed) return m;
+    if (m.end <= span.start) return m;
+    if (m.start >= span.oldEnd) return { ...m, start: m.start + span.delta, end: m.end + span.delta };
+    const at = findNear(after, m.quote, m.start);
+    return at < 0 ? { ...m, changed: true } : { ...m, start: at, end: at + m.quote.length };
+  });
+}
+function findNear(text, quote, near, radius = 400) {
+  if (!quote) return -1;
+  const lo = Math.max(0, near - radius), hi = Math.min(text.length, near + quote.length + radius);
+  const first = text.indexOf(quote, lo);
+  if (first < 0 || first + quote.length > hi) return -1;
+  const second = text.indexOf(quote, first + 1);
+  return second >= 0 && second + quote.length <= hi ? -1 : first;
+}
+function applyChanges(body, changes) {
+  const live = changes.filter((c) => !c.changed && body.slice(c.start, c.end) === c.quote).sort((a, b) => b.start - a.start);
+  let out = body;
+  let last = Infinity;
+  let applied = 0;
+  for (const c of live) {
+    if (c.end > last) continue;
+    out = out.slice(0, c.start) + c.replacement + out.slice(c.end);
+    last = c.start;
+    applied++;
+  }
+  return { body: out, applied };
+}
+function runs(body, marks, active) {
+  const list2 = marks.filter((m) => !m.changed && m.start < m.end && m.end <= body.length).sort((a, b) => a.start - b.start);
+  const out = [];
+  let at = 0;
+  for (const m of list2) {
+    if (m.start < at) continue;
+    if (m.start > at) out.push({ text: body.slice(at, m.start) });
+    out.push({ text: body.slice(m.start, m.end), mark: m, active: m.id === active });
+    at = m.end;
+  }
+  out.push({ text: body.slice(at) });
+  return out;
+}
+function markAt(marks, offset) {
+  return marks.find((m) => !m.changed && offset >= m.start && offset <= m.end) || null;
+}
+var FORMAT_CHARS = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff\ufff9-\ufffb]/g;
+var DEVICE = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
+function fileName(title, ext) {
+  const base = String(title || "").replace(FORMAT_CHARS, "").replace(/[\\/:*?"<>|\u0000-\u001f\u007f]+|\.{2,}/g, " ").replace(/\s+/g, " ").trim().replace(/^\.+/, "").trim().slice(0, 80).replace(/[. ]+$/, "") || "Untitled";
+  return `${DEVICE.test(base) ? "_" + base : base}.${ext}`;
+}
+function asMarkdown(title, body) {
+  const t = String(title || "").trim();
+  return (t ? `# ${t}
+
+` : "") + String(body || "").trim() + "\n";
+}
+function asPlainText(title, body) {
+  const t = String(title || "").trim();
+  return (t ? `${t}
+
+` : "") + String(body || "").trim() + "\n";
+}
+function fromFile(name, text) {
+  const clean = String(text || "").replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "");
+  const m = clean.match(/^\s*#\s+(.+)\n+/);
+  if (m) return { title: m[1].trim(), body: clean.slice(m[0].length) };
+  return { title: String(name || "").replace(/\.(md|markdown|txt)$/i, ""), body: clean };
+}
+function timeAgo(seconds, now = Date.now() / 1e3) {
+  const d = Math.max(0, now - seconds);
+  if (d < 60) return "just now";
+  if (d < 3600) return plural3(Math.floor(d / 60), "minute ago", "minutes ago");
+  if (d < 86400) return plural3(Math.floor(d / 3600), "hour ago", "hours ago");
+  return new Date(seconds * 1e3).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+function applyCuts(body, cuts) {
+  const live = cuts.filter((c) => !c.kept && !c.changed && body.slice(c.start, c.end) === c.quote).sort((a, b) => b.start - a.start);
+  let out = body, last = Infinity, applied = 0;
+  for (const c of live) {
+    if (c.end > last) continue;
+    let s = c.start, e = c.end;
+    if (out[e] === " " && (s === 0 || /[\s(“"']/.test(out[s - 1]))) e++;
+    else if (out[s - 1] === " " && (e === out.length || /[\s.,;:!?)”"']/.test(out[e]))) s--;
+    out = out.slice(0, s) + out.slice(e);
+    if (/^\s*$|[.!?]["”')]?\s+$|\n\s*$/.test(out.slice(Math.max(0, s - 4), s)) || s === 0) {
+      const m = /^[a-z]/.exec(out.slice(s));
+      if (m) out = out.slice(0, s) + m[0].toUpperCase() + out.slice(s + 1);
+    }
+    last = c.start;
+    applied++;
+  }
+  return { body: out.replace(/\n{3,}/g, "\n\n"), applied };
+}
+function paragraphs(body) {
+  const text = String(body || ""), out = [];
+  const lines = [];
+  for (let at = 0; ; ) {
+    const nl = text.indexOf("\n", at);
+    const end = nl < 0 ? text.length : nl;
+    lines.push({ start: at, end, blank: !/\S/.test(text.slice(at, end)), last: nl < 0 });
+    if (nl < 0) break;
+    at = nl + 1;
+  }
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].blank) continue;
+    let j = i;
+    while (j + 1 < lines.length && !(lines[j + 1].blank && !lines[j + 1].last)) j++;
+    const start = lines[i].start, end = lines[j].end;
+    out.push({ start, end, words: wordCount(text.slice(start, end)) });
+    i = j;
+  }
+  return out;
+}
+
+// desktop/src/drills.js
+var DRILLS = [
+  {
+    id: "half",
+    name: "Half the length",
+    blurb: "Take the paragraph your Quick check likes least and say the same thing in half the words. Afterwards you see what the check finds now, and which of the main words made it through."
+  },
+  {
+    id: "franklin",
+    name: "Rebuild a model",
+    blurb: "Benjamin Franklin's way of learning from a writer. Pick a passage you admire and jot a few notes on what each sentence does. Hide the passage, write it again from your notes, then lay the two side by side."
+  },
+  {
+    id: "ladder",
+    name: "Sentence, paragraph, page",
+    blurb: "Write one idea as a sentence, open it out to a paragraph and then a page, then squeeze it back to a paragraph and a sentence. What is left at the end is the idea."
+  }
+];
+var MIN_PARAGRAPH = 25;
+var STOP2 = new Set("about above after again against all also although always among and any are because been before being below between both but can could did does doing down during each either else even ever every few for from further had has have having her here hers herself him himself his how however into its itself just least less like made make many may might more most much must myself neither never nor not now off often once one only onto other others ought our ours ourselves out over own perhaps quite rather said same shall she should since some such than that the their theirs them themselves then there these they this those though through thus too under until upon very was were what when whenever where whether which while who whom whose why will with within without would yet you your yours yourself yourselves still really actually basically get gets got going gone let lets way ways thing things something anything everything nothing".split(" "));
+function stem(word) {
+  let w = String(word || "").toLowerCase().replace(/[’']s$/, "");
+  if (w.length > 5 && w.endsWith("ies")) return `${w.slice(0, -3)}y`;
+  if (w.length > 6 && w.endsWith("ing")) w = w.slice(0, -3);
+  else if (w.length > 5 && w.endsWith("ed")) w = w.slice(0, -2);
+  else if (w.length > 5 && w.endsWith("es")) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) w = w.slice(0, -1);
+  if (w.length > 3 && /([^aeiou])\1$/.test(w)) w = w.slice(0, -1);
+  return w;
+}
+function mainWords(text) {
+  const seen = /* @__PURE__ */ new Set(), out = [];
+  for (const m of String(text || "").matchAll(/[\p{L}\p{N}][\p{L}\p{N}’'-]*/gu)) {
+    const word = m[0].replace(/^[-'’]+|[-'’]+$/g, "");
+    if (word.length < 4 || STOP2.has(word.toLowerCase()) || /^\d+$/.test(word)) continue;
+    const s = stem(word);
+    if (seen.has(s)) continue;
+    seen.add(s);
+    out.push({ stem: s, word: word.toLowerCase() });
+  }
+  return out;
+}
+var sentenceTexts = (text) => sentences(String(text || "")).map((s) => String(text).slice(s.start, s.end)).filter((s) => /\S/.test(s));
+var words2 = (text) => String(text || "").trim().split(/\s+/).filter(Boolean).length;
+function weakParagraphs(body, { min = MIN_PARAGRAPH, limit = 8 } = {}) {
+  const text = String(body || "");
+  const list2 = [];
+  for (const p of paragraphs(text)) {
+    if (p.words < min) continue;
+    const part = text.slice(p.start, p.end);
+    const notes = instantRead(part).findings.length;
+    const longest = Math.max(0, ...sentenceTexts(part).map(words2));
+    const reasons = [];
+    if (notes) reasons.push(notes === 1 ? "The Quick check has one note here." : `The Quick check has ${notes} notes here.`);
+    if (longest > 30) reasons.push(`One sentence runs ${longest} words.`);
+    if (!reasons.length) reasons.push(p.words >= 100 ? "No notes, but it is one of your longer paragraphs." : "No notes. It is a fair place to practice.");
+    list2.push({ start: p.start, end: p.end, text: part, words: p.words, notes, longest, reasons, score: (notes * 12 + (longest > 30 ? longest - 30 : 0)) / p.words * 100 + p.words / 400 });
+  }
+  list2.sort((a, b) => b.score - a.score || a.start - b.start);
+  return list2.slice(0, limit).map(({ score, ...rest2 }) => rest2);
+}
+function halfCheck(original, mine) {
+  const was = words2(original), now = words2(mine);
+  const limit = Math.floor(was / 2);
+  const keep = new Set(mainWords(mine).map((w) => w.stem));
+  const main = mainWords(original);
+  const longest = Math.max(0, ...sentenceTexts(mine).map(words2));
+  return {
+    originalWords: was,
+    mineWords: now,
+    limit,
+    within: now > 0 && now <= limit,
+    over: Math.max(0, now - limit),
+    before: instantRead(original).findings.length,
+    after: instantRead(mine).findings.length,
+    mainCount: main.length,
+    kept: main.filter((w) => keep.has(w.stem)).map((w) => w.word),
+    left: main.filter((w) => !keep.has(w.stem)).map((w) => w.word),
+    longest
+  };
+}
+function halfLine(r) {
+  if (!r.mineWords) return "Nothing written yet.";
+  const size = r.within ? `${plural3(r.mineWords, "word", "words")}, inside the limit of ${r.limit}.` : `${plural3(r.mineWords, "word", "words")}. The limit is ${r.limit}, so ${r.over} to go.`;
+  const found = r.after === r.before ? `The Quick check finds ${r.after === 1 ? "one note" : `${r.after} notes`}, as before.` : `The Quick check went from ${r.before} ${r.before === 1 ? "note" : "notes"} to ${r.after}.`;
+  return `${size} ${found} ${r.kept.length} of the ${r.mainCount} main words are still there.`;
+}
+var jaccard = (a, b) => {
+  if (!a.size || !b.size) return 0;
+  let both = 0;
+  for (const x of a) if (b.has(x)) both++;
+  return both / (a.size + b.size - both);
+};
+function pairSentences(model, mine) {
+  const a = sentenceTexts(model), b = sentenceTexts(mine);
+  const sa = a.map((s) => new Set(mainWords(s).map((w) => w.stem))), sb = b.map((s) => new Set(mainWords(s).map((w) => w.stem)));
+  const scored = [];
+  for (let i = 0; i < a.length; i++) for (let j = 0; j < b.length; j++) {
+    const score = jaccard(sa[i], sb[j]);
+    if (score >= 0.12) scored.push({ i, j, score });
+  }
+  scored.sort((x, y) => y.score - x.score || x.i - y.i || x.j - y.j);
+  const takenA = /* @__PURE__ */ new Set(), takenB = /* @__PURE__ */ new Set(), match = /* @__PURE__ */ new Map();
+  for (const s of scored) {
+    if (takenA.has(s.i) || takenB.has(s.j)) continue;
+    takenA.add(s.i);
+    takenB.add(s.j);
+    match.set(s.i, s);
+  }
+  return {
+    pairs: a.map((model2, i) => ({ model: model2, mine: match.has(i) ? b[match.get(i).j] : null, score: match.has(i) ? Math.round(match.get(i).score * 100) / 100 : 0 })),
+    extra: b.filter((_, j) => !takenB.has(j))
+  };
+}
+function franklinReport(model, mine) {
+  const { pairs, extra } = pairSentences(model, mine);
+  const a = mainWords(model), b = mainWords(mine);
+  const inMine = new Set(b.map((w) => w.stem)), inModel = new Set(a.map((w) => w.stem));
+  const am = sentenceTexts(model).map(words2), bm = sentenceTexts(mine).map(words2);
+  const avg = (list2) => list2.length ? Math.round(list2.reduce((x, y) => x + y, 0) / list2.length) : 0;
+  return {
+    pairs,
+    extra,
+    modelWords: words2(model),
+    mineWords: words2(mine),
+    modelSentences: am.length,
+    mineSentences: bm.length,
+    modelAverage: avg(am),
+    mineAverage: avg(bm),
+    mainCount: a.length,
+    shared: a.filter((w) => inMine.has(w.stem)).map((w) => w.word),
+    missing: a.filter((w) => !inMine.has(w.stem)).map((w) => w.word),
+    added: b.filter((w) => !inModel.has(w.stem)).map((w) => w.word)
+  };
+}
+function franklinLine(r) {
+  if (!r.mineWords) return "Nothing written yet.";
+  return `Your rebuild uses ${r.shared.length} of the passage's ${r.mainCount} main words, in ${r.mineSentences === 1 ? "one sentence" : `${r.mineSentences} sentences`} against its ${r.modelSentences}. Its sentences average ${r.modelAverage} words; yours average ${r.mineAverage}.`;
+}
+var LADDER = [
+  { id: "sentence", name: "One sentence", min: 8, max: 35, ask: "Say the whole idea in one sentence." },
+  { id: "paragraph", name: "One paragraph", min: 60, max: 160, ask: "Open that sentence out into a paragraph. Add what a reader needs to believe it." },
+  { id: "page", name: "One page", min: 250, max: 500, ask: "Open the paragraph out into a page. Give it an example, a reason, and what follows from it." },
+  { id: "paragraph-back", name: "Back to a paragraph", min: 60, max: 160, ask: "Squeeze the page into one paragraph. Keep only what carries the idea." },
+  { id: "sentence-back", name: "Back to a sentence", min: 8, max: 35, ask: "Squeeze the paragraph into one sentence." }
+];
+function stageCheck(id, text) {
+  const stage = LADDER.find((s) => s.id === id);
+  if (!stage) return { words: 0, state: "fits", line: "" };
+  const n = wordCount(text);
+  const state = !n ? "empty" : n < stage.min ? "short" : n > stage.max ? "long" : "fits";
+  const range = `${stage.min} to ${stage.max} words`;
+  const line = state === "empty" ? `Aim for ${range}.` : state === "fits" ? `${n} words. That is inside ${range}.` : state === "short" ? `${n} words. Aim for ${range}; ${stage.min - n} more would reach it.` : `${n} words. Aim for ${range}; ${n - stage.max} fewer would reach it.`;
+  return { words: n, state, line };
+}
+function ladderReport(first, last) {
+  const a = mainWords(first), b = mainWords(last);
+  const inLast = new Set(b.map((w) => w.stem)), inFirst = new Set(a.map((w) => w.stem));
+  return {
+    firstWords: words2(first),
+    lastWords: words2(last),
+    mainCount: a.length,
+    held: a.filter((w) => inLast.has(w.stem)).map((w) => w.word),
+    lost: a.filter((w) => !inLast.has(w.stem)).map((w) => w.word),
+    brought: b.filter((w) => !inFirst.has(w.stem)).map((w) => w.word)
+  };
+}
+function ladderLine(r) {
+  if (!r.lastWords) return "Nothing written yet.";
+  if (!r.mainCount) return `Your first sentence ran ${r.firstWords} words and your last runs ${r.lastWords}.`;
+  return `Your last sentence holds ${r.held.length} of the ${r.mainCount} main words from your first${r.brought.length ? ` and brings in ${r.brought.length} new ${r.brought.length === 1 ? "one" : "ones"}` : ""}.`;
+}
+function summaryLine(kind, data) {
+  const d = data || {};
+  if (kind === "half") return halfLine(halfCheck(d.original || "", d.mine || ""));
+  if (kind === "franklin") return franklinLine(franklinReport(d.passage || "", d.mine || ""));
+  if (kind === "ladder") return ladderLine(ladderReport(d.sentence || "", d["sentence-back"] || ""));
+  return "";
+}
+function glimpse(text, n = 9) {
+  return String(text || "").trim().split(/\s+/).filter(Boolean).slice(0, n).join(" ");
+}
+
+// desktop/src/practice.jsx
+import { Fragment as Fragment2, jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
+var DONE = { half: "result", franklin: "compare", ladder: "compare" };
+var NAME = Object.fromEntries(DRILLS.map((d) => [d.id, d.name]));
+var MAX_PASSAGE = 500;
+var hasWords = (data) => Object.entries(data || {}).some(([k, v]) => k !== "step" && k !== "summary" && typeof v === "string" && v.trim());
+var list = (items) => items && items.length ? items.join(", ") : "none";
+function useDrill(io, kind, start, pieceId) {
+  const [id, setId] = useState4(start.id || null);
+  const [data, setData] = useState4(start.data);
+  const [saved, setSaved] = useState4(null);
+  const [err, setErr] = useState4(null);
+  const now = useRef5({ id: start.id || null, data: start.data });
+  const dirty = useRef5(false);
+  const chain = useRef5(Promise.resolve());
+  const persist = () => {
+    chain.current = chain.current.then(async () => {
+      const cur = now.current.id, d0 = now.current.data;
+      const done = d0.step === DONE[kind];
+      const d = done ? { ...d0, summary: summaryLine(kind, d0) } : d0;
+      const status = done ? "done" : "open";
+      setSaved("saving");
+      try {
+        const r = cur ? await io.post(`/drills/${cur}`, { status, data: d }) : await io.post("/drills", { kind, status, data: d, piece_id: pieceId });
+        now.current.id = r.id;
+        setId(r.id);
+        dirty.current = false;
+        setSaved("saved");
+        setErr(null);
+      } catch (e) {
+        setSaved("error");
+        setErr(io.errorOf(e).detail);
+      }
+    });
+    return chain.current;
+  };
+  const set = (patch, go) => {
+    now.current.data = { ...now.current.data, ...patch };
+    dirty.current = true;
+    setData(now.current.data);
+    return go ? persist() : null;
+  };
+  useEffect5(() => {
+    if (!dirty.current || !hasWords(data)) return void 0;
+    const t = setTimeout(persist, 1800);
+    return () => clearTimeout(t);
+  }, [data]);
+  useEffect5(() => () => {
+    if (dirty.current && hasWords(now.current.data)) persist();
+  }, []);
+  return { id, data, set, saved, err };
+}
+function Frame({ kind, saved, err, onBack, children }) {
+  return /* @__PURE__ */ jsxs8("div", { className: "cl-sheet cl-prac", role: "dialog", "aria-label": NAME[kind], children: [
+    /* @__PURE__ */ jsx8("h2", { children: NAME[kind] }),
+    children,
+    err ? /* @__PURE__ */ jsx8("p", { className: "cl-status", role: "status", children: /* @__PURE__ */ jsx8("span", { children: err }) }) : null,
+    /* @__PURE__ */ jsxs8("div", { className: "cl-row cl-prac-foot", children: [
+      /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: onBack, children: "Back to practice" }),
+      /* @__PURE__ */ jsx8("span", { className: "cl-prac-saved", role: "status", children: saved === "saving" ? "Saving" : saved === "saved" ? "Saved. You can come back to this." : "" })
+    ] })
+  ] });
+}
+var Quote = ({ children, label }) => /* @__PURE__ */ jsx8("blockquote", { className: "cl-prac-quote", "aria-label": label, children });
+var Area = ({ value, onChange, label, placeholder, rows = 6 }) => /* @__PURE__ */ jsx8("textarea", { className: "cl-field-input cl-pastebox cl-prac-area", rows, value: value || "", "aria-label": label, placeholder, onChange: (e) => onChange(e.target.value) });
+function HalfDrill({ io, start, piece, body, onBack, onUse }) {
+  const pieceId = piece && !piece.local && !piece.cached ? piece.id : void 0;
+  const d = useDrill(io, "half", start || { data: { step: "pick" } }, pieceId);
+  const [at, setAt] = useState4(0);
+  const [own, setOwn] = useState4(false);
+  const [pasted, setPasted] = useState4("");
+  const [used, setUsed] = useState4(null);
+  const cands = useMemo2(() => weakParagraphs(body || ""), []);
+  const { data } = d;
+  const take = (text, from, to) => d.set({ step: "write", original: text, mine: "", start: from, end: to }, true);
+  if (data.step === "pick") {
+    const c = cands[at % Math.max(1, cands.length)];
+    const pasteWords = wordCount(pasted);
+    return /* @__PURE__ */ jsxs8(Frame, { kind: "half", saved: d.saved, err: d.err, onBack, children: [
+      /* @__PURE__ */ jsx8("p", { children: DRILLS[0].blurb }),
+      c && !own ? /* @__PURE__ */ jsxs8(Fragment2, { children: [
+        /* @__PURE__ */ jsx8("h3", { children: "A paragraph to practice on" }),
+        /* @__PURE__ */ jsx8(Quote, { label: "The paragraph", children: c.text }),
+        /* @__PURE__ */ jsxs8("p", { className: "cl-prac-why", children: [
+          c.reasons.join(" "),
+          " ",
+          plural3(c.words, "word", "words"),
+          "."
+        ] }),
+        /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", onClick: () => take(c.text, c.start, c.end), children: "Use this paragraph" }),
+          cands.length > 1 ? /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => setAt((i) => i + 1), children: "Another paragraph" }) : null,
+          /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "link", onClick: () => setOwn(true), children: "Paste a different paragraph" })
+        ] })
+      ] }) : /* @__PURE__ */ jsxs8(Fragment2, { children: [
+        /* @__PURE__ */ jsx8("h3", { children: c ? "Paste a paragraph" : "Your piece has no paragraph to practice on yet" }),
+        !c ? /* @__PURE__ */ jsxs8("p", { children: [
+          "A paragraph needs at least ",
+          MIN_PARAGRAPH,
+          " words. Write one in your piece, or paste one here."
+        ] }) : null,
+        /* @__PURE__ */ jsx8(Area, { value: pasted, onChange: setPasted, label: "A paragraph to practice on", placeholder: "Paste a paragraph of at least 25 words.", rows: 6 }),
+        /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", disabled: pasteWords < MIN_PARAGRAPH, onClick: () => take(pasted.trim(), -1, -1), children: "Use this paragraph" }),
+          c ? /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => setOwn(false), children: "Back to my piece" }) : null,
+          /* @__PURE__ */ jsx8("span", { className: "cl-prac-count", children: pasteWords >= MIN_PARAGRAPH ? plural3(pasteWords, "word", "words") : `${plural3(pasteWords, "word", "words")}. Needs ${MIN_PARAGRAPH}.` })
+        ] })
+      ] })
+    ] });
+  }
+  const limit = Math.floor(wordCount(data.original) / 2);
+  const n = wordCount(data.mine);
+  if (data.step === "write") {
+    return /* @__PURE__ */ jsxs8(Frame, { kind: "half", saved: d.saved, err: d.err, onBack, children: [
+      /* @__PURE__ */ jsxs8("p", { children: [
+        "Say the same thing in at most ",
+        plural3(limit, "word", "words"),
+        ". Keep the idea and the words that carry it."
+      ] }),
+      /* @__PURE__ */ jsx8(Quote, { label: "The paragraph", children: data.original }),
+      /* @__PURE__ */ jsx8(Area, { value: data.mine, onChange: (v) => d.set({ mine: v }), label: "Your shorter version", placeholder: "Write it again, in half the words.", rows: 5 }),
+      /* @__PURE__ */ jsxs8("p", { className: "cl-prac-count", "data-state": n > limit ? "over" : "ok", children: [
+        plural3(n, "word", "words"),
+        ". The limit is ",
+        limit,
+        ".",
+        n > limit ? ` ${n - limit} to go.` : ""
+      ] }),
+      /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+        /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", disabled: !data.mine || !data.mine.trim(), onClick: () => d.set({ step: "result" }, true), children: "Check my version" }),
+        /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => d.set({ step: "pick", original: "", mine: "" }, true), children: "Pick another paragraph" })
+      ] })
+    ] });
+  }
+  const r = halfCheck(data.original, data.mine);
+  const canUse = data.start >= 0 && !!onUse;
+  return /* @__PURE__ */ jsxs8(Frame, { kind: "half", saved: d.saved, err: d.err, onBack, children: [
+    /* @__PURE__ */ jsx8("p", { className: "cl-prac-line", children: halfLine(r) }),
+    /* @__PURE__ */ jsxs8("dl", { className: "cl-prac-facts", children: [
+      /* @__PURE__ */ jsx8("dt", { children: "Length" }),
+      /* @__PURE__ */ jsxs8("dd", { children: [
+        plural3(r.originalWords, "word", "words"),
+        " became ",
+        plural3(r.mineWords, "word", "words"),
+        ". ",
+        r.within ? "That is inside the limit." : `The limit is ${r.limit}.`
+      ] }),
+      /* @__PURE__ */ jsx8("dt", { children: "Quick check" }),
+      /* @__PURE__ */ jsx8("dd", { children: r.before === r.after ? `${plural3(r.after, "note", "notes")} before and after.` : `${plural3(r.before, "note", "notes")} before, ${plural3(r.after, "note", "notes")} now.` }),
+      /* @__PURE__ */ jsx8("dt", { children: "Main words kept" }),
+      /* @__PURE__ */ jsx8("dd", { children: list(r.kept) }),
+      /* @__PURE__ */ jsx8("dt", { children: "Main words left out" }),
+      /* @__PURE__ */ jsxs8("dd", { children: [
+        list(r.left),
+        ". A word left out is not a mistake. Ask whether the reader needed it."
+      ] }),
+      /* @__PURE__ */ jsx8("dt", { children: "Longest sentence" }),
+      /* @__PURE__ */ jsx8("dd", { children: plural3(r.longest, "word", "words") })
+    ] }),
+    /* @__PURE__ */ jsxs8("div", { className: "cl-prac-two", children: [
+      /* @__PURE__ */ jsxs8("div", { children: [
+        /* @__PURE__ */ jsx8("h3", { children: "Before" }),
+        /* @__PURE__ */ jsx8(Quote, { label: "Before", children: data.original })
+      ] }),
+      /* @__PURE__ */ jsxs8("div", { children: [
+        /* @__PURE__ */ jsx8("h3", { children: "After" }),
+        /* @__PURE__ */ jsx8(Quote, { label: "After", children: data.mine })
+      ] })
+    ] }),
+    used ? /* @__PURE__ */ jsx8("p", { className: "cl-status", role: "status", children: /* @__PURE__ */ jsx8("span", { children: used.message }) }) : null,
+    /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+      /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", onClick: onBack, children: "Done" }),
+      /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => d.set({ step: "write" }, true), children: "Edit my version" }),
+      canUse ? /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", disabled: !!(used && used.ok), onClick: () => setUsed(onUse(data.original, data.mine)), children: "Use my version in the piece" }) : null
+    ] })
+  ] });
+}
+function FranklinDrill({ io, start, piece, body, onBack }) {
+  const pieceId = piece && !piece.local && !piece.cached ? piece.id : void 0;
+  const d = useDrill(io, "franklin", start || { data: { step: "choose" } }, pieceId);
+  const { data } = d;
+  const own = useMemo2(() => paragraphs(body || "").filter((p) => p.words >= MIN_PARAGRAPH && p.words <= MAX_PASSAGE).slice(0, 4).map((p) => ({ ...p, text: String(body).slice(p.start, p.end) })), []);
+  const passageWords = wordCount(data.passage);
+  if (data.step === "choose") {
+    return /* @__PURE__ */ jsxs8(Frame, { kind: "franklin", saved: d.saved, err: d.err, onBack, children: [
+      /* @__PURE__ */ jsx8("p", { children: DRILLS[1].blurb }),
+      /* @__PURE__ */ jsx8("h3", { children: "A passage you admire" }),
+      /* @__PURE__ */ jsx8(Area, { value: data.passage, onChange: (v) => d.set({ passage: v }), label: "A passage you admire", placeholder: "Paste a paragraph or two of writing you wish you had written.", rows: 6 }),
+      /* @__PURE__ */ jsxs8("p", { className: "cl-prac-count", "data-state": passageWords > MAX_PASSAGE ? "over" : "ok", children: [
+        passageWords ? `${plural3(passageWords, "word", "words")}. ` : "",
+        "Use between ",
+        MIN_PARAGRAPH,
+        " and ",
+        MAX_PASSAGE,
+        " words."
+      ] }),
+      own.length ? /* @__PURE__ */ jsxs8(Fragment2, { children: [
+        /* @__PURE__ */ jsx8("h3", { children: "Or take a paragraph from your own piece" }),
+        /* @__PURE__ */ jsx8("div", { className: "cl-prac-picks", children: own.map((p) => /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => d.set({ passage: p.text }), children: glimpse(p.text, 8) }, p.start)) })
+      ] }) : null,
+      /* @__PURE__ */ jsx8("div", { className: "cl-row", children: /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", disabled: passageWords < MIN_PARAGRAPH || passageWords > MAX_PASSAGE, onClick: () => d.set({ step: "notes", notes: data.notes || "", mine: data.mine || "" }, true), children: "Start with notes" }) })
+    ] });
+  }
+  if (data.step === "notes") {
+    return /* @__PURE__ */ jsxs8(Frame, { kind: "franklin", saved: d.saved, err: d.err, onBack, children: [
+      /* @__PURE__ */ jsx8("p", { children: "Read the passage twice. Then, for each sentence, write a few words on what it does for the reader. Write what the sentence does, not the words it uses." }),
+      /* @__PURE__ */ jsx8(Quote, { label: "The passage", children: data.passage }),
+      /* @__PURE__ */ jsx8(Area, { value: data.notes, onChange: (v) => d.set({ notes: v }), label: "Your notes, one line for each sentence", placeholder: "One line for each sentence. For example: sets the scene, gives the number, turns on the reader.", rows: 6 }),
+      /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+        /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", disabled: !data.notes || !data.notes.trim(), onClick: () => d.set({ step: "rebuild" }, true), children: "Hide the passage and rebuild" }),
+        /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => d.set({ step: "choose" }, true), children: "Change the passage" })
+      ] })
+    ] });
+  }
+  if (data.step === "rebuild") {
+    return /* @__PURE__ */ jsxs8(Frame, { kind: "franklin", saved: d.saved, err: d.err, onBack, children: [
+      /* @__PURE__ */ jsx8("p", { children: "The passage is out of sight. Write it again from your notes. If you can, take a break first: the longer the gap, the less you remember and the more you rebuild." }),
+      /* @__PURE__ */ jsx8(Quote, { label: "Your notes", children: data.notes }),
+      /* @__PURE__ */ jsx8(Area, { value: data.mine, onChange: (v) => d.set({ mine: v }), label: "Your rebuild", placeholder: "Write the passage again, in your own words.", rows: 8 }),
+      /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+        /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", disabled: !data.mine || !data.mine.trim(), onClick: () => d.set({ step: "compare" }, true), children: "Compare with the passage" }),
+        /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => d.set({ step: "notes" }, true), children: "Back to my notes" })
+      ] })
+    ] });
+  }
+  const r = franklinReport(data.passage, data.mine);
+  return /* @__PURE__ */ jsxs8(Frame, { kind: "franklin", saved: d.saved, err: d.err, onBack, children: [
+    /* @__PURE__ */ jsx8("p", { className: "cl-prac-line", children: franklinLine(r) }),
+    /* @__PURE__ */ jsxs8("div", { className: "cl-prac-pair", role: "table", "aria-label": "The passage beside your rebuild", children: [
+      /* @__PURE__ */ jsxs8("div", { className: "cl-prac-row", role: "row", children: [
+        /* @__PURE__ */ jsx8("h3", { role: "columnheader", children: "The passage" }),
+        /* @__PURE__ */ jsx8("h3", { role: "columnheader", children: "Your rebuild" })
+      ] }),
+      r.pairs.map((p, i) => /* @__PURE__ */ jsxs8("div", { className: "cl-prac-row", role: "row", children: [
+        /* @__PURE__ */ jsx8("div", { className: "cl-prac-cell", role: "cell", children: /* @__PURE__ */ jsx8("p", { children: p.model }) }),
+        /* @__PURE__ */ jsx8("div", { className: "cl-prac-cell", role: "cell", children: p.mine ? /* @__PURE__ */ jsx8("p", { children: p.mine }) : /* @__PURE__ */ jsx8("p", { className: "cl-prac-none", children: "Nothing in your rebuild matches this sentence." }) })
+      ] }, i))
+    ] }),
+    r.extra.length ? /* @__PURE__ */ jsxs8(Fragment2, { children: [
+      /* @__PURE__ */ jsx8("h3", { children: "Sentences of yours with no match" }),
+      /* @__PURE__ */ jsx8(Quote, { label: "Unmatched sentences", children: r.extra.join(" ") })
+    ] }) : null,
+    /* @__PURE__ */ jsxs8("dl", { className: "cl-prac-facts", children: [
+      /* @__PURE__ */ jsx8("dt", { children: "Main words you used" }),
+      /* @__PURE__ */ jsx8("dd", { children: list(r.shared) }),
+      /* @__PURE__ */ jsx8("dt", { children: "Main words you left out" }),
+      /* @__PURE__ */ jsx8("dd", { children: list(r.missing) }),
+      /* @__PURE__ */ jsx8("dt", { children: "Main words you added" }),
+      /* @__PURE__ */ jsx8("dd", { children: list(r.added) })
+    ] }),
+    /* @__PURE__ */ jsx8("p", { children: "Where the two differ, ask who did it better. Sometimes the passage did. Sometimes you found a plainer way, and that is worth keeping." }),
+    /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+      /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", onClick: onBack, children: "Done" }),
+      /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => d.set({ step: "rebuild" }, true), children: "Rebuild it again" })
+    ] })
+  ] });
+}
+function LadderDrill({ io, start, piece, onBack }) {
+  const pieceId = piece && !piece.local && !piece.cached ? piece.id : void 0;
+  const d = useDrill(io, "ladder", start || { data: { step: LADDER[0].id } }, pieceId);
+  const { data } = d;
+  const at = LADDER.findIndex((s) => s.id === data.step);
+  const steps = /* @__PURE__ */ jsx8("ol", { className: "cl-prac-steps", "aria-label": "The steps", children: LADDER.map((s, i) => /* @__PURE__ */ jsx8("li", { "aria-current": i === at ? "step" : void 0, "data-past": at < 0 || i < at ? "" : void 0, children: s.name }, s.id)) });
+  if (at >= 0) {
+    const s = LADDER[at], prev = at ? LADDER[at - 1] : null;
+    const check = stageCheck(s.id, data[s.id]);
+    const last = at === LADDER.length - 1;
+    return /* @__PURE__ */ jsxs8(Frame, { kind: "ladder", saved: d.saved, err: d.err, onBack, children: [
+      at === 0 ? /* @__PURE__ */ jsx8("p", { children: DRILLS[2].blurb }) : null,
+      steps,
+      /* @__PURE__ */ jsx8("h3", { children: s.name }),
+      /* @__PURE__ */ jsxs8("p", { children: [
+        s.ask,
+        at === 0 ? " It can be about your piece or about anything you want to think through." : ""
+      ] }),
+      prev ? /* @__PURE__ */ jsxs8(Fragment2, { children: [
+        /* @__PURE__ */ jsxs8("p", { className: "cl-prac-label", children: [
+          "What you wrote for ",
+          prev.name.toLowerCase()
+        ] }),
+        /* @__PURE__ */ jsx8(Quote, { label: prev.name, children: data[prev.id] })
+      ] }) : null,
+      /* @__PURE__ */ jsx8(Area, { value: data[s.id], onChange: (v) => d.set({ [s.id]: v }), label: s.name, placeholder: at === 0 ? "The whole idea, in one sentence." : "Write it here.", rows: s.max > 200 ? 12 : s.max > 60 ? 7 : 3 }),
+      /* @__PURE__ */ jsx8("p", { className: "cl-prac-count", "data-state": check.state, children: check.line }),
+      /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+        /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", disabled: !data[s.id] || !data[s.id].trim(), onClick: () => d.set({ step: last ? "compare" : LADDER[at + 1].id }, true), children: last ? "See what is left" : "Next step" }),
+        at ? /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => d.set({ step: LADDER[at - 1].id }, true), children: "Back one step" }) : null
+      ] })
+    ] });
+  }
+  const first = data[LADDER[0].id] || "", end = data[LADDER[4].id] || "";
+  const r = ladderReport(first, end);
+  return /* @__PURE__ */ jsxs8(Frame, { kind: "ladder", saved: d.saved, err: d.err, onBack, children: [
+    /* @__PURE__ */ jsx8("p", { className: "cl-prac-line", children: ladderLine(r) }),
+    /* @__PURE__ */ jsxs8("div", { className: "cl-prac-two", children: [
+      /* @__PURE__ */ jsxs8("div", { children: [
+        /* @__PURE__ */ jsx8("h3", { children: "Your first sentence" }),
+        /* @__PURE__ */ jsx8(Quote, { label: "Your first sentence", children: first })
+      ] }),
+      /* @__PURE__ */ jsxs8("div", { children: [
+        /* @__PURE__ */ jsx8("h3", { children: "Your last sentence" }),
+        /* @__PURE__ */ jsx8(Quote, { label: "Your last sentence", children: end })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs8("dl", { className: "cl-prac-facts", children: [
+      /* @__PURE__ */ jsx8("dt", { children: "Main words held" }),
+      /* @__PURE__ */ jsx8("dd", { children: list(r.held) }),
+      /* @__PURE__ */ jsx8("dt", { children: "Main words lost" }),
+      /* @__PURE__ */ jsx8("dd", { children: list(r.lost) }),
+      /* @__PURE__ */ jsx8("dt", { children: "Main words brought in" }),
+      /* @__PURE__ */ jsx8("dd", { children: list(r.brought) })
+    ] }),
+    /* @__PURE__ */ jsx8("p", { children: "If the last sentence says what the first one meant, the idea held. If it says something better, keep that one." }),
+    /* @__PURE__ */ jsxs8("details", { className: "cl-prac-between", children: [
+      /* @__PURE__ */ jsx8("summary", { children: "The steps in between" }),
+      LADDER.slice(1, 4).map((s) => /* @__PURE__ */ jsxs8("div", { children: [
+        /* @__PURE__ */ jsx8("h3", { children: s.name }),
+        /* @__PURE__ */ jsx8(Quote, { label: s.name, children: data[s.id] })
+      ] }, s.id))
+    ] }),
+    /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+      /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", onClick: onBack, children: "Done" }),
+      /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", onClick: () => d.set({ step: LADDER[4].id }, true), children: "Change my last sentence" })
+    ] })
+  ] });
+}
+function PracticeSheet({ io, piece, body, onClose, onUse }) {
+  const [run, setRun] = useState4(null);
+  const [items, setItems] = useState4(null);
+  const [ask, setAsk] = useState4(null);
+  const [busy, setBusy] = useState4(false);
+  const [err, setErr] = useState4(null);
+  useEffect5(() => {
+    if (run) return void 0;
+    let live = true;
+    io.rest("/drills").then((r) => {
+      if (live) setItems(r.drills);
+    }).catch((e) => {
+      if (live) {
+        setItems([]);
+        setErr(io.errorOf(e).detail);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [run]);
+  async function remove(id) {
+    setBusy(true);
+    setErr(null);
+    try {
+      const r = await io.post(`/drills/${id}/remove`);
+      setItems(r.drills);
+      setAsk(null);
+    } catch (e) {
+      setErr(io.errorOf(e).detail);
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (run) {
+    const back = () => setRun(null);
+    const props = { io, start: run.start, piece, body, onBack: back };
+    if (run.kind === "half") return /* @__PURE__ */ jsx8(HalfDrill, { ...props, onUse }, run.key);
+    if (run.kind === "franklin") return /* @__PURE__ */ jsx8(FranklinDrill, { ...props }, run.key);
+    return /* @__PURE__ */ jsx8(LadderDrill, { ...props }, run.key);
+  }
+  const go = (kind, start) => setRun({ kind, start, key: `${kind}-${start ? start.id : Date.now()}` });
+  return /* @__PURE__ */ jsxs8("div", { className: "cl-sheet cl-prac", role: "dialog", "aria-label": "Practice", children: [
+    /* @__PURE__ */ jsx8("h2", { children: "Practice" }),
+    /* @__PURE__ */ jsx8("p", { children: "Short drills that use the same checks your editor and the Quick check use. They run in your page, and nothing here goes to a model." }),
+    /* @__PURE__ */ jsx8("div", { className: "cl-prac-drills", children: DRILLS.map((x) => /* @__PURE__ */ jsxs8("div", { className: "cl-prac-drill", children: [
+      /* @__PURE__ */ jsx8("h3", { children: x.name }),
+      /* @__PURE__ */ jsx8("p", { children: x.blurb }),
+      /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", onClick: () => go(x.id, null), children: "Start" })
+    ] }, x.id)) }),
+    /* @__PURE__ */ jsx8("h3", { children: "Your practice" }),
+    err ? /* @__PURE__ */ jsx8("p", { className: "cl-status", role: "status", children: /* @__PURE__ */ jsx8("span", { children: err }) }) : null,
+    items && items.length ? /* @__PURE__ */ jsx8("ul", { className: "cl-prac-list", children: items.map((x) => {
+      const open = x.status === "open";
+      const text = x.data.original || x.data.passage || x.data.sentence || "";
+      return /* @__PURE__ */ jsxs8("li", { className: "cl-prac-item", children: [
+        /* @__PURE__ */ jsx8("b", { children: NAME[x.kind] || "Practice" }),
+        /* @__PURE__ */ jsxs8("span", { children: [
+          open ? `In progress, last worked on ${timeAgo(x.updated)}. ` : `Finished ${timeAgo(x.updated)}. `,
+          open ? glimpse(text, 9) : x.data.summary || ""
+        ] }),
+        /* @__PURE__ */ jsxs8("span", { className: "cl-prac-acts", children: [
+          open ? /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, onClick: () => go(x.kind, x), children: "Continue" }) : null,
+          /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, "aria-label": `Remove this ${NAME[x.kind] || "practice"}`, onClick: () => setAsk(x.id), children: "Remove" })
+        ] }),
+        ask === x.id ? /* @__PURE__ */ jsxs8("div", { className: "cl-confirm", role: "alertdialog", "aria-label": "Remove this practice", children: [
+          /* @__PURE__ */ jsx8("p", { children: "Remove this practice? What you wrote in it is erased from The Clearing's saved data. Your pieces are not touched." }),
+          /* @__PURE__ */ jsxs8("div", { className: "cl-row", children: [
+            /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "danger", disabled: busy, onClick: () => remove(x.id), autoFocus: true, children: "Remove it" }),
+            /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, onClick: () => setAsk(null), children: "Keep it" })
+          ] })
+        ] }) : null
+      ] }, x.id);
+    }) }) : null,
+    items && !items.length ? /* @__PURE__ */ jsx8("p", { children: "Nothing here yet. A drill you start, finished or not, is kept so you can look back at it." }) : null,
+    /* @__PURE__ */ jsx8("div", { className: "cl-row", children: /* @__PURE__ */ jsx8("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }) })
+  ] });
+}
+var CSS6 = `
+.cl-sheet.cl-prac{width:min(740px,100%)}
+.cl-prac-drills{display:grid;gap:10px;margin-top:14px}
+.cl-prac-drill{display:grid;grid-template-columns:1fr auto;gap:3px 16px;align-items:center;padding:12px 14px;border-radius:var(--cl-radius);box-shadow:inset 0 0 0 1px var(--cl-stroke)}
+.cl-sheet .cl-prac-drill h3{margin:0;font-size:14.5px}
+.cl-sheet .cl-prac-drill p{margin:0;font-size:13.5px;line-height:1.5;grid-column:1}
+.cl-prac-drill > .cl-btn{grid-row:1 / span 2;grid-column:2}
+.cl-prac-quote{margin:8px 0 12px;padding:10px 14px;font-family:var(--cl-page);font-size:15.5px;line-height:1.6;white-space:pre-wrap;box-shadow:inset 2px 0 0 var(--cl-accent)}
+.cl-prac-area{min-height:96px;resize:vertical;margin-top:8px}
+.cl-sheet .cl-prac-count{margin:6px 0 0;font-size:13.5px;font-variant-numeric:tabular-nums}
+.cl-prac-count[data-state=over],.cl-prac-count[data-state=long],.cl-prac-count[data-state=short]{font-weight:600}
+.cl-sheet .cl-prac-line{font-size:15px;line-height:1.5;font-weight:500}
+.cl-sheet .cl-prac-why,.cl-sheet .cl-prac-label{font-size:13.5px;margin:0 0 8px}
+.cl-sheet .cl-prac-label{font-weight:600;margin-top:10px}
+.cl-prac-facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:12px 0;font-size:13.5px;line-height:1.5}
+.cl-prac-facts dt{font-weight:600}
+.cl-prac-facts dd{margin:0;overflow-wrap:anywhere}
+.cl-prac-two{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.cl-prac-two .cl-prac-quote{margin-top:4px}
+.cl-prac-pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:10px 0}
+.cl-sheet .cl-prac-pair h3{margin:0 0 6px}
+.cl-prac-row{display:grid;grid-template-columns:subgrid;grid-column:1 / -1;gap:0 16px;margin-bottom:10px}
+.cl-prac-cell{padding:2px 10px;box-shadow:inset 2px 0 0 var(--cl-stroke)}
+.cl-sheet .cl-prac-cell p{margin:0;font-family:var(--cl-page);font-size:15px;line-height:1.5}
+.cl-sheet .cl-prac-cell .cl-prac-none{font-family:var(--cl-sans);font-size:13.5px}
+.cl-prac-picks{display:grid;gap:6px;margin-top:6px}
+.cl-prac-picks .cl-btn{text-align:left;white-space:normal}
+.cl-prac-steps{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 2px;padding:0;list-style:none}
+.cl-prac-steps li{padding:4px 9px;font-size:12.5px;border-radius:var(--cl-radius);box-shadow:inset 0 0 0 1px var(--cl-stroke)}
+.cl-prac-steps li[data-past]{box-shadow:inset 0 0 0 1px var(--cl-accent)}
+.cl-prac-steps li[aria-current=step]{font-weight:600;background:var(--cl-wash);box-shadow:inset 0 0 0 1.5px var(--cl-accent)}
+.cl-prac-between{margin:10px 0}
+.cl-prac-between summary{font-size:13.5px;font-weight:600;cursor:pointer;border-radius:var(--cl-radius)}
+.cl-prac-between summary:focus-visible{outline:2px solid var(--cl-accent);outline-offset:2px}
+.cl-prac-foot{justify-content:space-between}
+.cl-prac-saved{font-size:12.5px}
+.cl-prac-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
+.cl-prac-item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:8px 10px;border-radius:var(--cl-radius)}
+.cl-prac-item:hover{background:var(--cl-wash)}
+.cl-prac-item b{font-weight:500;font-size:13.5px}
+.cl-prac-item > span:not(.cl-prac-acts){font-size:12.5px;grid-column:1;overflow-wrap:anywhere}
+.cl-prac-acts{grid-row:1 / span 2;grid-column:2;display:flex;gap:6px}
+.cl-prac-item .cl-confirm{grid-column:1 / -1}
+@container (max-width:640px){.cl-prac-two,.cl-prac-pair{grid-template-columns:1fr}.cl-prac-facts{grid-template-columns:1fr;gap:0}.cl-prac-facts dd{margin-bottom:8px}.cl-prac-row{grid-template-columns:1fr}}
+`;
+
 // desktop/src/boot.js
 var BOOT_KEY = "boot";
 var BOOT_VERSION = 1;
 var MAX_CHARS = 200 * 1024;
 var MAX_LIST = 40;
-var PIECE_FIELDS = { id: "string", title: "string", body: "string", created: "number", updated: "number", sample: "boolean", voice: "boolean", words: "number" };
+var PIECE_FIELDS = { id: "string", title: "string", body: "string", created: "number", updated: "number", sample: "boolean", voice: "boolean", drafting: "boolean", words: "number" };
 var LIST_FIELDS = { id: "string", title: "string", created: "number", updated: "number", sample: "boolean", voice: "boolean", words: "number" };
 function pick(src, fields) {
   if (!src || typeof src !== "object") return null;
@@ -1717,12 +2706,12 @@ function pick(src, fields) {
 function packBoot({ current, pieces, trash, settings } = {}, now = Date.now()) {
   const cur = pick(current, PIECE_FIELDS);
   if (!cur || typeof cur.body !== "string" || typeof cur.title !== "string") return null;
-  const list = (Array.isArray(pieces) ? pieces : []).map((p) => pick(p, LIST_FIELDS)).filter(Boolean).slice(0, MAX_LIST);
+  const list2 = (Array.isArray(pieces) ? pieces : []).map((p) => pick(p, LIST_FIELDS)).filter(Boolean).slice(0, MAX_LIST);
   const value = {
     v: BOOT_VERSION,
     at: now,
     current: cur,
-    pieces: list,
+    pieces: list2,
     trash: Number.isFinite(trash) && trash >= 0 ? Math.floor(trash) : 0,
     settings: settings && typeof settings.suggestions === "boolean" ? { suggestions: settings.suggestions } : {}
   };
@@ -1834,140 +2823,6 @@ function sceneStyle(urls) {
 var FONT_REGULAR = "data:font/woff2;base64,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";
 var FONT_ITALIC = "data:font/woff2;base64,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";
 var SCENES2 = { "snow": { "file": "snow-light.jpg", "mime": "image/jpeg", "hash": "338c0fae4f7b" }, "marsh": { "file": "quiet-marsh.jpg", "mime": "image/jpeg", "hash": "2c7c0551bb5f" }, "tide": { "file": "night-tide.jpg", "mime": "image/jpeg", "hash": "c1c5cd104ca7" } };
-
-// desktop/src/text.js
-function wordCount(text) {
-  const t = String(text || "").trim();
-  return t ? t.split(/\s+/).length : 0;
-}
-function plural3(n, one, many) {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-}
-function editSpan(before, after) {
-  let p = 0;
-  const max = Math.min(before.length, after.length);
-  while (p < max && before[p] === after[p]) p++;
-  let s = 0;
-  while (s < max - p && before[before.length - 1 - s] === after[after.length - 1 - s]) s++;
-  return { start: p, oldEnd: before.length - s, newEnd: after.length - s, delta: after.length - before.length };
-}
-function followEdit(marks, before, after) {
-  if (before === after) return marks;
-  const span = editSpan(before, after);
-  return marks.map((m) => {
-    if (m.changed) return m;
-    if (m.end <= span.start) return m;
-    if (m.start >= span.oldEnd) return { ...m, start: m.start + span.delta, end: m.end + span.delta };
-    const at = findNear(after, m.quote, m.start);
-    return at < 0 ? { ...m, changed: true } : { ...m, start: at, end: at + m.quote.length };
-  });
-}
-function findNear(text, quote, near, radius = 400) {
-  if (!quote) return -1;
-  const lo = Math.max(0, near - radius), hi = Math.min(text.length, near + quote.length + radius);
-  const first = text.indexOf(quote, lo);
-  if (first < 0 || first + quote.length > hi) return -1;
-  const second = text.indexOf(quote, first + 1);
-  return second >= 0 && second + quote.length <= hi ? -1 : first;
-}
-function applyChanges(body, changes) {
-  const live = changes.filter((c) => !c.changed && body.slice(c.start, c.end) === c.quote).sort((a, b) => b.start - a.start);
-  let out = body;
-  let last = Infinity;
-  let applied = 0;
-  for (const c of live) {
-    if (c.end > last) continue;
-    out = out.slice(0, c.start) + c.replacement + out.slice(c.end);
-    last = c.start;
-    applied++;
-  }
-  return { body: out, applied };
-}
-function runs(body, marks, active) {
-  const list = marks.filter((m) => !m.changed && m.start < m.end && m.end <= body.length).sort((a, b) => a.start - b.start);
-  const out = [];
-  let at = 0;
-  for (const m of list) {
-    if (m.start < at) continue;
-    if (m.start > at) out.push({ text: body.slice(at, m.start) });
-    out.push({ text: body.slice(m.start, m.end), mark: m, active: m.id === active });
-    at = m.end;
-  }
-  out.push({ text: body.slice(at) });
-  return out;
-}
-function markAt(marks, offset) {
-  return marks.find((m) => !m.changed && offset >= m.start && offset <= m.end) || null;
-}
-var FORMAT_CHARS = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff\ufff9-\ufffb]/g;
-var DEVICE = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
-function fileName(title, ext) {
-  const base = String(title || "").replace(FORMAT_CHARS, "").replace(/[\\/:*?"<>|\u0000-\u001f\u007f]+|\.{2,}/g, " ").replace(/\s+/g, " ").trim().replace(/^\.+/, "").trim().slice(0, 80).replace(/[. ]+$/, "") || "Untitled";
-  return `${DEVICE.test(base) ? "_" + base : base}.${ext}`;
-}
-function asMarkdown(title, body) {
-  const t = String(title || "").trim();
-  return (t ? `# ${t}
-
-` : "") + String(body || "").trim() + "\n";
-}
-function asPlainText(title, body) {
-  const t = String(title || "").trim();
-  return (t ? `${t}
-
-` : "") + String(body || "").trim() + "\n";
-}
-function fromFile(name, text) {
-  const clean = String(text || "").replace(/\r\n?/g, "\n").replace(/^\uFEFF/, "");
-  const m = clean.match(/^\s*#\s+(.+)\n+/);
-  if (m) return { title: m[1].trim(), body: clean.slice(m[0].length) };
-  return { title: String(name || "").replace(/\.(md|markdown|txt)$/i, ""), body: clean };
-}
-function timeAgo(seconds, now = Date.now() / 1e3) {
-  const d = Math.max(0, now - seconds);
-  if (d < 60) return "just now";
-  if (d < 3600) return plural3(Math.floor(d / 60), "minute ago", "minutes ago");
-  if (d < 86400) return plural3(Math.floor(d / 3600), "hour ago", "hours ago");
-  return new Date(seconds * 1e3).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
-function applyCuts(body, cuts) {
-  const live = cuts.filter((c) => !c.kept && !c.changed && body.slice(c.start, c.end) === c.quote).sort((a, b) => b.start - a.start);
-  let out = body, last = Infinity, applied = 0;
-  for (const c of live) {
-    if (c.end > last) continue;
-    let s = c.start, e = c.end;
-    if (out[e] === " " && (s === 0 || /[\s(“"']/.test(out[s - 1]))) e++;
-    else if (out[s - 1] === " " && (e === out.length || /[\s.,;:!?)”"']/.test(out[e]))) s--;
-    out = out.slice(0, s) + out.slice(e);
-    if (/^\s*$|[.!?]["”')]?\s+$|\n\s*$/.test(out.slice(Math.max(0, s - 4), s)) || s === 0) {
-      const m = /^[a-z]/.exec(out.slice(s));
-      if (m) out = out.slice(0, s) + m[0].toUpperCase() + out.slice(s + 1);
-    }
-    last = c.start;
-    applied++;
-  }
-  return { body: out.replace(/\n{3,}/g, "\n\n"), applied };
-}
-function paragraphs(body) {
-  const text = String(body || ""), out = [];
-  const lines = [];
-  for (let at = 0; ; ) {
-    const nl = text.indexOf("\n", at);
-    const end = nl < 0 ? text.length : nl;
-    lines.push({ start: at, end, blank: !/\S/.test(text.slice(at, end)), last: nl < 0 });
-    if (nl < 0) break;
-    at = nl + 1;
-  }
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].blank) continue;
-    let j = i;
-    while (j + 1 < lines.length && !(lines[j + 1].blank && !lines[j + 1].last)) j++;
-    const start = lines[i].start, end = lines[j].end;
-    out.push({ start, end, words: wordCount(text.slice(start, end)) });
-    i = j;
-  }
-  return out;
-}
 
 // library/methods.json
 var methods_default = {
@@ -3488,7 +4343,7 @@ var additions_default = {
 };
 
 // desktop/src/room.jsx
-import { Fragment as Fragment2, jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx9, jsxs as jsxs9 } from "react/jsx-runtime";
 var LIB = { methods: methods_default, paths: craft_paths_default, passes: passes_default, add: additions_default };
 var TARGETS = buildTargets(LIB);
 var $command = atom(null);
@@ -3537,6 +4392,7 @@ async function rest(path, options) {
 }
 var post = (path, body) => rest(path, { method: "POST", body: body || {} });
 var postLong = (path, body) => rest(path, { method: "POST", body: body || {}, timeoutMs: 2e5 });
+var IO = { rest, post, errorOf };
 var shardFailed = false;
 var THESAURUS = createThesaurus((key2) => rest(`/thesaurus/${key2}`).then((r) => {
   shardFailed = false;
@@ -3590,34 +4446,34 @@ function toBase64(bytes) {
   return btoa(out);
 }
 var I = {
-  down: /* @__PURE__ */ jsx7("path", { d: "m6 9 6 6 6-6" }),
-  undo: /* @__PURE__ */ jsx7("path", { d: "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" }),
-  redo: /* @__PURE__ */ jsx7("path", { d: "m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" }),
-  check: /* @__PURE__ */ jsx7("path", { d: "M20 6 9 17l-5-5" }),
-  close: /* @__PURE__ */ jsx7("path", { d: "M6 6l12 12M18 6 6 18" }),
-  search: /* @__PURE__ */ jsxs7(Fragment2, { children: [
-    /* @__PURE__ */ jsx7("circle", { cx: "11", cy: "11", r: "7" }),
-    /* @__PURE__ */ jsx7("path", { d: "m20 20-3.5-3.5" })
+  down: /* @__PURE__ */ jsx9("path", { d: "m6 9 6 6 6-6" }),
+  undo: /* @__PURE__ */ jsx9("path", { d: "M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" }),
+  redo: /* @__PURE__ */ jsx9("path", { d: "m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" }),
+  check: /* @__PURE__ */ jsx9("path", { d: "M20 6 9 17l-5-5" }),
+  close: /* @__PURE__ */ jsx9("path", { d: "M6 6l12 12M18 6 6 18" }),
+  search: /* @__PURE__ */ jsxs9(Fragment3, { children: [
+    /* @__PURE__ */ jsx9("circle", { cx: "11", cy: "11", r: "7" }),
+    /* @__PURE__ */ jsx9("path", { d: "m20 20-3.5-3.5" })
   ] }),
-  alert: /* @__PURE__ */ jsxs7(Fragment2, { children: [
-    /* @__PURE__ */ jsx7("circle", { cx: "12", cy: "12", r: "9" }),
-    /* @__PURE__ */ jsx7("path", { d: "M12 7.5v5.5M12 16.5h.01" })
+  alert: /* @__PURE__ */ jsxs9(Fragment3, { children: [
+    /* @__PURE__ */ jsx9("circle", { cx: "12", cy: "12", r: "9" }),
+    /* @__PURE__ */ jsx9("path", { d: "M12 7.5v5.5M12 16.5h.01" })
   ] }),
-  local: /* @__PURE__ */ jsxs7(Fragment2, { children: [
-    /* @__PURE__ */ jsx7("rect", { x: "3", y: "4", width: "18", height: "12", rx: "1" }),
-    /* @__PURE__ */ jsx7("path", { d: "M8 20h8M12 16v4" })
+  local: /* @__PURE__ */ jsxs9(Fragment3, { children: [
+    /* @__PURE__ */ jsx9("rect", { x: "3", y: "4", width: "18", height: "12", rx: "1" }),
+    /* @__PURE__ */ jsx9("path", { d: "M8 20h8M12 16v4" })
   ] }),
-  mic: /* @__PURE__ */ jsxs7(Fragment2, { children: [
-    /* @__PURE__ */ jsx7("rect", { x: "9", y: "3", width: "6", height: "11", rx: "3" }),
-    /* @__PURE__ */ jsx7("path", { d: "M5 11a7 7 0 0 0 14 0M12 18v3" })
+  mic: /* @__PURE__ */ jsxs9(Fragment3, { children: [
+    /* @__PURE__ */ jsx9("rect", { x: "9", y: "3", width: "6", height: "11", rx: "3" }),
+    /* @__PURE__ */ jsx9("path", { d: "M5 11a7 7 0 0 0 14 0M12 18v3" })
   ] }),
-  stop: /* @__PURE__ */ jsx7("rect", { x: "7", y: "7", width: "10", height: "10", rx: "1" }),
-  bring: /* @__PURE__ */ jsxs7(Fragment2, { children: [
-    /* @__PURE__ */ jsx7("path", { d: "M12 4v11M7 10l5 5 5-5" }),
-    /* @__PURE__ */ jsx7("path", { d: "M5 19h14" })
+  stop: /* @__PURE__ */ jsx9("rect", { x: "7", y: "7", width: "10", height: "10", rx: "1" }),
+  bring: /* @__PURE__ */ jsxs9(Fragment3, { children: [
+    /* @__PURE__ */ jsx9("path", { d: "M12 4v11M7 10l5 5 5-5" }),
+    /* @__PURE__ */ jsx9("path", { d: "M5 19h14" })
   ] })
 };
-var Icon2 = ({ name }) => /* @__PURE__ */ jsx7("svg", { className: "cl-i", viewBox: "0 0 24 24", "aria-hidden": "true", children: I[name] });
+var Icon2 = ({ name }) => /* @__PURE__ */ jsx9("svg", { className: "cl-i", viewBox: "0 0 24 24", "aria-hidden": "true", children: I[name] });
 function MarkLayer({ body, marks, active, mirrorRef, caret, layer }) {
   const parts = runs(body, marks, active);
   let left = caret == null ? -1 : caret;
@@ -3627,17 +4483,17 @@ function MarkLayer({ body, marks, active, mirrorRef, caret, layer }) {
     const at = left >= 0 && left <= n && !p.mark ? left : -1;
     if (at >= 0) left = -1;
     else if (left >= 0) left -= n;
-    const text = at >= 0 ? [p.text.slice(0, at), /* @__PURE__ */ jsx7("span", { "data-id": "caret", children: ZWSP }, "c"), p.text.slice(at)] : p.text;
-    out.push(p.mark ? /* @__PURE__ */ jsx7("span", { className: "cl-mk", "data-id": p.mark.id, "data-kind": p.mark.kind, "data-from": p.mark.from || void 0, "data-n": p.mark.n || void 0, "data-fresh": p.mark.fresh ? "" : void 0, "data-on": p.active ? "" : void 0, children: text }, i) : /* @__PURE__ */ jsx7("span", { children: text }, i));
+    const text = at >= 0 ? [p.text.slice(0, at), /* @__PURE__ */ jsx9("span", { "data-id": "caret", children: ZWSP }, "c"), p.text.slice(at)] : p.text;
+    out.push(p.mark ? /* @__PURE__ */ jsx9("span", { className: "cl-mk", "data-id": p.mark.id, "data-kind": p.mark.kind, "data-from": p.mark.from || void 0, "data-n": p.mark.n || void 0, "data-fresh": p.mark.fresh ? "" : void 0, "data-on": p.active ? "" : void 0, children: text }, i) : /* @__PURE__ */ jsx9("span", { children: text }, i));
   });
-  return /* @__PURE__ */ jsxs7("div", { className: layer ? `cl-text ${layer}` : "cl-text", ref: mirrorRef, "aria-hidden": "true", children: [
+  return /* @__PURE__ */ jsxs9("div", { className: layer ? `cl-text ${layer}` : "cl-text", ref: mirrorRef, "aria-hidden": "true", children: [
     out,
     `${ZWSP}
 `
   ] });
 }
 function useAutoHeight(ref, value) {
-  useEffect4(() => {
+  useEffect6(() => {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
@@ -3647,59 +4503,61 @@ function useAutoHeight(ref, value) {
 function Room() {
   const command = useValue($command);
   const sceneUrls = useValue($scenes);
-  const [boot] = useState3(() => {
+  const [boot] = useState5(() => {
     const b = readBoot(store().get(BOOT_KEY, null));
     if (!b) return null;
     const shown2 = shownText(b.current, store().get(`draft:${b.current.id}`, null));
     return { ...b, shown: shown2 };
   });
-  const [conn, setConn] = useState3("loading");
-  const [piece, setPiece] = useState3(() => boot ? { ...boot.current, cached: true, local: true } : null);
-  const [pieces, setPieces] = useState3(() => boot ? boot.pieces : []);
-  const [trash, setTrash] = useState3(() => boot ? boot.trash : 0);
-  const [title, setTitle] = useState3(() => boot ? boot.shown.title : "");
-  const [body, setBody] = useState3(() => boot ? boot.shown.body : "");
-  const [save, setSave] = useState3("saved");
-  const [marks, setMarks] = useState3([]);
-  const [walk, setWalk] = useState3(null);
-  const [card, setCard] = useState3(null);
-  const [ask, setAsk] = useState3({ open: false, q: "", sel: 0 });
-  const [menu, setMenu] = useState3(false);
-  const [sheet, setSheet] = useState3(null);
-  const [away, setAway] = useState3(false);
-  const [scene, setScene] = useState3(() => store().get("scene", "theme"));
-  const [picture, setPicture] = useState3(null);
-  const [settings, setSettings] = useState3(() => ({ suggestions: store().get("suggestions", true) !== false }));
-  const [bring, setBring] = useState3(false);
-  const [rec, setRec] = useState3({ phase: "idle" });
-  const [pop, setPop] = useState3({ top: 0, left: 0 });
-  const [spans, setSpans] = useState3(() => boot ? keptSpans(boot.current.id, boot.shown.body) : []);
-  const [shape, setShape] = useState3(() => store().get("shape", false));
-  const [look, setLook] = useState3(() => store().get("look", { size: "regular", contrast: "standard" }));
+  const [conn, setConn] = useState5("loading");
+  const [piece, setPiece] = useState5(() => boot ? { ...boot.current, cached: true, local: true } : null);
+  const [pieces, setPieces] = useState5(() => boot ? boot.pieces : []);
+  const [trash, setTrash] = useState5(() => boot ? boot.trash : 0);
+  const [title, setTitle] = useState5(() => boot ? boot.shown.title : "");
+  const [body, setBody] = useState5(() => boot ? boot.shown.body : "");
+  const [save, setSave] = useState5("saved");
+  const [marks, setMarks] = useState5([]);
+  const [walk, setWalk] = useState5(null);
+  const [card, setCard] = useState5(null);
+  const [ask, setAsk] = useState5({ open: false, q: "", sel: 0 });
+  const [menu, setMenu] = useState5(false);
+  const [sheet, setSheet] = useState5(null);
+  const [away, setAway] = useState5(false);
+  const [scene, setScene] = useState5(() => store().get("scene", "theme"));
+  const [picture, setPicture] = useState5(null);
+  const [settings, setSettings] = useState5(() => ({ suggestions: store().get("suggestions", true) !== false }));
+  const [bring, setBring] = useState5(false);
+  const [rec, setRec] = useState5({ phase: "idle" });
+  const [pop, setPop] = useState5({ top: 0, left: 0 });
+  const [spans, setSpans] = useState5(() => boot ? keptSpans(boot.current.id, boot.shown.body) : []);
+  const [shape, setShape] = useState5(() => store().get("shape", false));
+  const [look, setLook] = useState5(() => store().get("look", { size: "regular", contrast: "standard" }));
   const setLookKey = (k, v) => setLook((l) => {
     const n = { ...l, [k]: v };
     store().set("look", n);
     return n;
   });
-  const [narrow, setNarrow] = useState3(false);
-  const [noteTop, setNoteTop] = useState3(0);
-  const [preview, setPreview] = useState3(null);
-  const [welcome, setWelcome] = useState3(() => !!(boot && boot.current.sample && !store().get("welcomed", false)));
-  const [sampleRead, setSampleRead] = useState3(null);
-  const [nums, setNums] = useState3([]);
-  const roomRef = useRef4(null), bodyRef = useRef4(null), titleRef = useRef4(null), mirrorRef = useRef4(null);
-  const titleBtnRef = useRef4(null), marginRef = useRef4(null), scrollRef = useRef4(null), noteRef = useRef4(null), askRef = useRef4(null), fileRef = useRef4(null);
-  const pageRef = useRef4(null), popRef = useRef4(null), recRef = useRef4(null), bringRef = useRef4(null), aiRef = useRef4(null);
-  const [ticks, setTicks] = useState3([]);
-  const live = useRef4({});
+  const [narrow, setNarrow] = useState5(false);
+  const [noteTop, setNoteTop] = useState5(0);
+  const [preview, setPreview] = useState5(null);
+  const [welcome, setWelcome] = useState5(() => !!(boot && boot.current.sample && !store().get("welcomed", false)));
+  const [sampleRead, setSampleRead] = useState5(null);
+  const [nums, setNums] = useState5([]);
+  const [finishing, setFinishing] = useState5(false);
+  const [keepHere, setKeepHere] = useState5("");
+  const roomRef = useRef6(null), bodyRef = useRef6(null), titleRef = useRef6(null), mirrorRef = useRef6(null);
+  const titleBtnRef = useRef6(null), marginRef = useRef6(null), scrollRef = useRef6(null), noteRef = useRef6(null), askRef = useRef6(null), fileRef = useRef6(null);
+  const pageRef = useRef6(null), popRef = useRef6(null), recRef = useRef6(null), bringRef = useRef6(null), aiRef = useRef6(null);
+  const [ticks, setTicks] = useState5([]);
+  const live = useRef6({});
   live.current = { ...live.current, piece, title, body, marks, spans, walk, card, conn, save, narrow, settings, rec, preview, sampleRead };
-  const roomTargets = useMemo(() => forRoom(TARGETS, settings.suggestions), [settings.suggestions]);
-  const methodCount = useMemo(() => libraryCount(libraryMenu(roomTargets, additions_default)), [roomTargets]);
-  const timers = useRef4({});
-  const pollRef = useRef4(null);
+  const roomTargets = useMemo3(() => forRoom(TARGETS, settings.suggestions), [settings.suggestions]);
+  const methodCount = useMemo3(() => libraryCount(libraryMenu(roomTargets, additions_default)), [roomTargets]);
+  const timers = useRef6({});
+  const pollRef = useRef6(null);
   useAutoHeight(bodyRef, `${preview ? 1 : 0}${card && card.type === "cuts" ? 1 : 0}${body}`);
   useAutoHeight(titleRef, title);
-  const open = useCallback2((p, list) => {
+  const open = useCallback2((p, list2) => {
     const { title: t, body: b, buffered } = shownText(p, store().get(`draft:${p.id}`, null));
     if (buffered) queueSave();
     clearInterval(pollRef.current);
@@ -3712,7 +4570,7 @@ function Room() {
     setSpans(keptSpans(p.id, b));
     setCard(null);
     setWelcome(!!p.sample && !store().get("welcomed", false));
-    if (list) setPieces(list);
+    if (list2) setPieces(list2);
     setSave("saved");
     store().set("last", p.id);
   }, []);
@@ -3757,16 +4615,16 @@ function Room() {
       if (!err.offline) setCard({ type: "failed", title: "The Clearing", message: err.detail, retry: "reload" });
     }
   }, [open]);
-  useEffect4(() => {
+  useEffect6(() => {
     load();
   }, [load]);
-  useEffect4(() => {
+  useEffect6(() => {
     if (conn !== "ok" || save !== "saved" || !piece || piece.local) return;
     const value = packBoot({ current: { ...piece, title, body }, pieces, trash, settings });
     if (value) store().set(BOOT_KEY, value);
     else store().remove(BOOT_KEY);
   }, [conn, save, piece, pieces, trash, settings]);
-  useEffect4(() => {
+  useEffect6(() => {
     if (conn !== "off") return void 0;
     const t = setInterval(async () => {
       try {
@@ -3797,7 +4655,7 @@ function Room() {
         store().remove(`draft:${p.id}`);
       }
       setPiece((prev) => prev && prev.id === saved.id ? { ...prev, ...saved, body: b } : prev);
-      setPieces((list) => list.map((x) => x.id === saved.id ? { ...x, ...saved } : x));
+      setPieces((list2) => list2.map((x) => x.id === saved.id ? { ...x, ...saved } : x));
     } catch (e) {
       const err = errorOf(e);
       setSave(err.offline ? "local" : "error");
@@ -3818,11 +4676,11 @@ function Room() {
     timers.current.away = setTimeout(() => setAway(true), 1500);
     timers.current.back = setTimeout(() => setAway(false), 2700);
   }
-  useEffect4(() => () => {
+  useEffect6(() => () => {
     Object.values(timers.current).forEach(clearTimeout);
     flush();
   }, []);
-  const [histRev, setHistRev] = useState3(0);
+  const [histRev, setHistRev] = useState5(0);
   const hist = () => live.current.hist || (live.current.hist = { past: [], future: [] });
   function remember(prev, next, kind) {
     const h = hist(), now = Date.now(), last = h.past[h.past.length - 1];
@@ -3880,7 +4738,7 @@ function Room() {
     if (live.current.preview) setPreview(null);
     else setTimeout(runInsert, 0);
   }
-  useEffect4(() => {
+  useEffect6(() => {
     const ta = bodyRef.current;
     if (!ta) return;
     const on = (e) => {
@@ -3971,14 +4829,14 @@ function Room() {
   useLayoutEffect(() => {
     if (floating) placePop();
   }, [floating, card, preview, body, narrow]);
-  useEffect4(() => {
+  useEffect6(() => {
     const el = roomRef.current;
     if (!el || typeof ResizeObserver === "undefined") return void 0;
     const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < 860));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  useEffect4(() => {
+  useEffect6(() => {
     const room = roomRef.current;
     if (!room || typeof ResizeObserver === "undefined") return void 0;
     const fit = () => {
@@ -4017,10 +4875,10 @@ function Room() {
       });
     });
   }
-  useEffect4(() => {
+  useEffect6(() => {
     if (current && card && card.type === "walk") reveal(current);
   }, [narrow]);
-  useEffect4(() => {
+  useEffect6(() => {
     if (!preview || !roomRef.current) return;
     const floatingNow = live.current.card && FLOAT.has(live.current.card.type);
     requestAnimationFrame(() => {
@@ -4088,13 +4946,22 @@ function Room() {
       setCard({ type: "walk" });
     }
   }
+  function isDrafting() {
+    return !!(live.current.piece && live.current.piece.drafting);
+  }
+  function quiet() {
+    host2.notify && host2.notify({ kind: "info", message: COPY.draft.notice });
+    return true;
+  }
   function quickCheck() {
+    if (isDrafting()) return quiet();
     store().set("invited", true);
     const { findings: found, quoted } = instantRead(live.current.body);
     const ms = found.map((f, i) => ({ id: `q${Date.now()}-${i}`, kind: "finding", status: "open", start: f.start, end: f.end, quote: f.quote, text: f.issue }));
     startWalk(ms, { kind: "findings", title: "Quick check", who: "Quick check · built in, no AI needed", local: true, summary: summarize(found, quoted), intro: true });
   }
   function quickCheckPassage(start, end) {
+    if (isDrafting()) return quiet();
     const b = live.current.body;
     const { findings: found, quoted } = instantRead(b.slice(start, end));
     const ms = found.map((f, i) => ({ id: `q${Date.now()}-${i}`, kind: "finding", status: "open", start: start + f.start, end: start + f.end, quote: f.quote, text: f.issue }));
@@ -4130,7 +4997,7 @@ function Room() {
     else if (p.kind === "apply") setCard({ type: "failed", title: p.title, message: p.message, code: p.code, retry: null, resume: true });
     else setCard({ type: "failed", title: p.title, message: p.message, code: p.code, retry: FLOAT_PASSES.has(p.kind) ? null : p.target });
   }
-  useEffect4(() => {
+  useEffect6(() => {
     if (!(api && api.onEvent) && !host2.onEvent) return void 0;
     const on = api && api.onEvent || host2.onEvent;
     const off = on("plugin.clearing.pass.ended", ({ payload } = {}) => {
@@ -4144,6 +5011,7 @@ function Room() {
   }, []);
   async function runTarget(t, opts) {
     setAsk({ open: false, q: "", sel: 0 });
+    if (isDrafting()) return quiet();
     if (t.kind === "local") return quickCheck();
     if (t.kind === "home") {
       setSheet("home");
@@ -4241,7 +5109,7 @@ function Room() {
     const who = p.title + scope;
     const sent = live.current.sent;
     const now = live.current.body;
-    const moved = (list) => sent && sent !== now ? followEdit(list, sent, now) : list;
+    const moved = (list2) => sent && sent !== now ? followEdit(list2, sent, now) : list2;
     const stamp = Date.now(), model = p.model || "";
     const tryOf = (f) => live.current.settings.suggestions ? screenTry(f.try || "", f.quote) : "";
     const again = () => {
@@ -4377,7 +5245,7 @@ function Room() {
   }
   function walkPanel(c, which) {
     const stamp = Date.now(), now = live.current.body;
-    const moved = (list) => c.sent && c.sent !== now ? followEdit(list, c.sent, now) : list;
+    const moved = (list2) => c.sent && c.sent !== now ? followEdit(list2, c.sent, now) : list2;
     const src = c.sent || now;
     let ms, name;
     if (which === "agree") {
@@ -4506,7 +5374,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
     live.current.replaying = false;
     if (job.after) job.after();
   }
-  useEffect4(() => {
+  useEffect6(() => {
     if (live.current.pendingInsert && !preview) setTimeout(runInsert, 0);
   });
   function addSpan(start, end, kind, model) {
@@ -4514,9 +5382,9 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
     setSpans((ss) => [...ss.filter((s) => s.end <= start || s.start >= end), { id, start, end, quote: live.current.body.slice(start, end), kind, model: model || "", fresh: true }]);
     setTimeout(() => setSpans((ss) => ss.map((s) => s.id === id ? { ...s, fresh: false } : s)), 2200);
   }
-  function ranked(list) {
-    if (!list.some((m) => Number.isFinite(m.rank))) return list;
-    return [...list].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)).map((m, i) => ({ ...m, n: i + 1 }));
+  function ranked(list2) {
+    if (!list2.some((m) => Number.isFinite(m.rank))) return list2;
+    return [...list2].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)).map((m, i) => ({ ...m, n: i + 1 }));
   }
   function showRead(r, { model, moved, sample = false }) {
     const b = live.current.body, stamp = Date.now();
@@ -4823,6 +5691,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
     insertNative(c.replaces.start, c.replaces.end, chosen, () => addSpan(c.replaces.start, c.replaces.start + chosen.length, ending ? "ending" : "opening", c.model));
   }
   function lookWord(start, end, opts) {
+    if (isDrafting()) return quiet();
     const b = live.current.body;
     let s0 = start, e0 = end;
     while (s0 < e0 && WORD_EDGE.test(b[s0])) s0++;
@@ -4858,7 +5727,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       setCard((c) => c && c.type === "words" && c.start === s ? { ...c, loading: false, result, offline: !result.groups.length && shardFailed } : c);
     });
   }
-  const wordBack = useRef4(null);
+  const wordBack = useRef6(null);
   function suggest(c) {
     wordBack.current = { ...c, suggestions: null };
     runTarget(TARGETS.find((x) => x.id === "wording"), { selection: { start: c.start, end: c.end } });
@@ -4891,7 +5760,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
   }
   function onDouble() {
     const ta = bodyRef.current, c = live.current.card;
-    if (!ta || ta.selectionEnd <= ta.selectionStart || c && BUSY_CARDS.has(c.type)) return;
+    if (!ta || isDrafting() || ta.selectionEnd <= ta.selectionStart || c && BUSY_CARDS.has(c.type)) return;
     lookWord(ta.selectionStart, ta.selectionEnd);
   }
   function onPointerUp(e) {
@@ -4909,7 +5778,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
   }
   function openTool() {
     const ta = bodyRef.current, b = live.current.body;
-    if (!ta) return;
+    if (!ta || isDrafting()) return;
     const s = ta.selectionStart, en = ta.selectionEnd;
     const kind = toolAt(b, s, en);
     if (kind === "word") {
@@ -4928,6 +5797,67 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
     }
     live.current.caret = s;
     runTarget(TARGETS.find((x) => x.id === "next"), { selection: { start: s, end: s } });
+  }
+  const startDrafting = () => act(async () => {
+    const p = live.current.piece;
+    if (!p || p.local || p.cached || live.current.conn !== "ok") return;
+    clearTimeout(timers.current.save);
+    await flush();
+    const r = await post(`/pieces/${p.id}/drafting`, { on: true });
+    clearInterval(pollRef.current);
+    setMarks([]);
+    setWalk(null);
+    setPreview(null);
+    setCard(null);
+    setMenu(false);
+    setBring(false);
+    setAsk({ open: false, q: "", sel: 0 });
+    live.current.piece = { ...live.current.piece, ...r, drafting: true };
+    setPiece((x) => x && x.id === r.id ? { ...x, ...r, drafting: true } : x);
+    requestAnimationFrame(() => bodyRef.current && bodyRef.current.focus({ preventScroll: true }));
+  });
+  const finishDrafting = () => act(async () => {
+    const p = live.current.piece;
+    if (!p || p.local || p.cached || live.current.conn !== "ok" || !p.drafting) return;
+    setFinishing(true);
+    try {
+      clearTimeout(timers.current.save);
+      const r = await post(`/pieces/${p.id}/drafting`, { on: false, title: live.current.title, body: live.current.body });
+      store().remove(`draft:${p.id}`);
+      setSave("saved");
+      setMenu(false);
+      live.current.piece = { ...live.current.piece, ...r, drafting: false };
+      setPiece((x) => x && x.id === r.id ? { ...x, ...r, drafting: false } : x);
+      setPieces((list2) => list2.map((x) => x.id === r.id ? { ...x, ...r } : x));
+      quickCheck();
+    } finally {
+      setFinishing(false);
+    }
+  });
+  async function keepSelection(start, end) {
+    const text = live.current.body.slice(start, end), p = live.current.piece;
+    setCard(null);
+    try {
+      await post("/keepers", { text, piece_id: p && !p.local ? p.id : void 0 });
+      host2.notify && host2.notify({ kind: "success", message: "Kept. Find it under Keepers in the title menu." });
+    } catch (e) {
+      host2.notify && host2.notify({ kind: "info", message: errorOf(e).detail });
+    }
+  }
+  function openKeepers() {
+    const b = live.current.body, at = live.current.caret;
+    const s = at != null ? sentenceAt(b, at) : null;
+    setKeepHere(s ? b.slice(s.start, s.end) : "");
+    setMenu(false);
+    setSheet("keepers");
+  }
+  function useShorter(original, mine) {
+    const b = live.current.body, at = b.indexOf(original);
+    if (at < 0 || !String(mine || "").trim()) return { ok: false, message: "That paragraph has changed since you picked it, so nothing was replaced. Your version is still saved in Practice." };
+    setSheet(null);
+    insertNative(at, at + original.length, String(mine).trim());
+    host2.notify && host2.notify({ kind: "success", message: "Your shorter version is in the piece. Undo puts the old paragraph back." });
+    return { ok: true, message: "" };
   }
   async function act(fn) {
     try {
@@ -5069,13 +5999,13 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       setSheet(null);
     });
   }
-  const sendOk = useRef4(null);
-  const [speech, setSpeech] = useState3(null);
-  const early = useRef4({});
-  useEffect4(() => {
+  const sendOk = useRef6(null);
+  const [speech, setSpeech] = useState5(null);
+  const early = useRef6({});
+  useEffect6(() => {
     early.current.dictation = rest("/dictation").catch(() => null);
   }, []);
-  useEffect4(() => {
+  useEffect6(() => {
     if (conn !== "ok") return;
     const first = early.current.dictation;
     early.current.dictation = null;
@@ -5162,7 +6092,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       r.mr.stop();
     }
   }
-  useEffect4(() => () => {
+  useEffect6(() => () => {
     const r = recRef.current;
     if (r && r.mr.state !== "inactive") {
       r.mr.onstop = null;
@@ -5213,7 +6143,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
     if (live.current.conn === "ok") post("/settings", { suggestions: on }).catch(() => {
     });
   }
-  const pictureAsk = useRef4(null);
+  const pictureAsk = useRef6(null);
   const askPicture = () => {
     if (pictureAsk.current) return;
     pictureAsk.current = rest("/scene/picture").then((r) => setPicture((p) => p || r.data || null), () => {
@@ -5221,27 +6151,28 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       pictureAsk.current = null;
     });
   };
-  useEffect4(() => {
+  useEffect6(() => {
     if (scene === "own") askPicture();
   }, []);
-  useEffect4(() => {
+  useEffect6(() => {
     if (scene !== "own" || conn !== "ok" || picture) return;
     askPicture();
   }, [scene, conn, picture]);
-  useEffect4(() => {
+  useEffect6(() => {
     if (scenes && scenes.missing().length) scenes.loadAll(scene);
   }, [conn]);
   function chooseScene(v) {
     setScene(v);
     store().set("scene", v);
   }
-  useEffect4(() => {
+  useEffect6(() => {
     if (!command) return;
     $command.set(null);
     if (command === "quick") quickCheck();
     if (command === "ask") openAsk();
   }, [command]);
   function openAsk() {
+    if (isDrafting()) return quiet();
     clearTimeout(timers.current.askBlur);
     setMenu(false);
     const ta = bodyRef.current, b = live.current.body;
@@ -5256,16 +6187,16 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
     clearTimeout(timers.current.askBlur);
     timers.current.askBlur = setTimeout(() => setAsk((a) => document.activeElement && document.activeElement.closest && document.activeElement.closest(".cl-hits") || document.activeElement === askRef.current ? a : { open: false, q: "", sel: 0 }), 150);
   }
-  const shadeRef = useRef4(null), hadSheet = useRef4(false);
+  const shadeRef = useRef6(null), hadSheet = useRef6(false);
   useLayoutEffect(() => {
     const el = shadeRef.current;
     if (sheet && el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
     if (!sheet && hadSheet.current && (!document.activeElement || document.activeElement === document.body) && bodyRef.current) bodyRef.current.focus({ preventScroll: true });
     hadSheet.current = !!sheet;
   }, [sheet]);
-  const keyRef = useRef4(null);
+  const keyRef = useRef6(null);
   keyRef.current = onKeyDown;
-  useEffect4(() => {
+  useEffect6(() => {
     const k = (e) => {
       if (e.target === document.body && keyRef.current) keyRef.current(e);
     };
@@ -5305,7 +6236,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       else if (preview) card && card.type === "flip" ? chooseFlip(-1) : choose(-1);
     }
   }
-  const hits = useMemo(() => {
+  const hits = useMemo3(() => {
     const q = ask.q.trim();
     const own = q ? [{ id: "ask", kind: "ask", title: `Ask the editor: “${q.length > 80 ? `${q.slice(0, 77)}…` : q}”`, instruction: q.slice(0, 500), group: "Your words, to your editor", own: true }] : [];
     const rw = TARGETS.find((x) => x.id === "rewrite"), nx = TARGETS.find((x) => x.id === "next");
@@ -5345,7 +6276,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       runHit(hits[sel]);
     }
   }
-  const paras = useMemo(() => shape ? paragraphs(body) : [], [shape, body]);
+  const paras = useMemo3(() => shape ? paragraphs(body) : [], [shape, body]);
   function goTo(offset) {
     const mirror = mirrorRef.current, view = scrollRef.current;
     if (!mirror || !view) return;
@@ -5362,7 +6293,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       left -= n;
     }
   }
-  useEffect4(() => {
+  useEffect6(() => {
     if (piece && !piece.local) store().set(`spans:${piece.id}`, spans.map(({ fresh, ...x }) => x));
   }, [spans]);
   useLayoutEffect(() => {
@@ -5380,17 +6311,17 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
   });
   useLayoutEffect(() => {
     const layer = mirrorRef.current, field = layer && layer.parentElement;
-    const list = [];
+    const list2 = [];
     if (layer && field) {
       const top0 = field.getBoundingClientRect().top;
       for (const el of layer.querySelectorAll("[data-n]")) {
         const r = el.getClientRects()[0];
-        if (r) list.push({ n: el.getAttribute("data-n"), top: Math.round(r.top - top0), on: el.hasAttribute("data-on") });
+        if (r) list2.push({ n: el.getAttribute("data-n"), top: Math.round(r.top - top0), on: el.hasAttribute("data-on") });
       }
     }
-    list.sort((a, b) => a.top - b.top || a.n - b.n);
+    list2.sort((a, b) => a.top - b.top || a.n - b.n);
     const groups = [];
-    for (const x of list) {
+    for (const x of list2) {
       const g = groups[groups.length - 1];
       if (g && Math.abs(x.top - g[0].top) < 22) g.push(x);
       else groups.push([x]);
@@ -5399,65 +6330,66 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       x.top = g[0].top;
       x.col = g.length - 1 - j;
     });
-    if (JSON.stringify(list) !== JSON.stringify(nums)) setNums(list);
+    if (JSON.stringify(list2) !== JSON.stringify(nums)) setNums(list2);
   });
-  const words2 = wordCount(body);
+  const words3 = wordCount(body);
   const yours = spans.length ? share(body, spans) : null;
-  const quickCount = useMemo(() => instantRead(body).findings.length, [body]);
+  const drafting = !!(piece && piece.drafting);
+  const quickCount = useMemo3(() => drafting ? 0 : instantRead(body).findings.length, [body, drafting]);
   const saveLabel = { saved: "Saved", saving: "Saving", local: "Waiting to save", error: "Not saved yet" }[save];
   const note = renderCard();
   const ownScene = scene === "own" && picture ? { "--cl-scene": `url("${picture}")` } : void 0;
   const roomStyle = { ...sceneStyle(sceneUrls), ...ownScene };
   const kept = !!(piece && piece.cached);
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-room", ref: roomRef, "data-welcome": welcome ? "" : void 0, "data-scene": scene, "data-size": look.size, "data-contrast": look.contrast, style: roomStyle, onKeyDown, onPointerMove: () => away && setAway(false), children: [
-    /* @__PURE__ */ jsxs7("div", { className: "cl-top", "data-away": away && !menu ? "" : void 0, children: [
-      /* @__PURE__ */ jsxs7("button", { className: "cl-titlebtn", ref: titleBtnRef, "aria-haspopup": "menu", "aria-expanded": menu, onClick: () => setMenu((m) => !m), children: [
-        /* @__PURE__ */ jsx7("span", { children: title.trim() || "Untitled" }),
-        /* @__PURE__ */ jsx7(Icon2, { name: "down" })
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-room", ref: roomRef, "data-welcome": welcome ? "" : void 0, "data-scene": scene, "data-size": look.size, "data-contrast": look.contrast, style: roomStyle, onKeyDown, onPointerMove: () => away && setAway(false), children: [
+    /* @__PURE__ */ jsxs9("div", { className: "cl-top", "data-away": away && !menu ? "" : void 0, children: [
+      /* @__PURE__ */ jsxs9("button", { className: "cl-titlebtn", ref: titleBtnRef, "aria-haspopup": "menu", "aria-expanded": menu, onClick: () => setMenu((m) => !m), children: [
+        /* @__PURE__ */ jsx9("span", { children: title.trim() || "Untitled" }),
+        /* @__PURE__ */ jsx9(Icon2, { name: "down" })
       ] }),
-      /* @__PURE__ */ jsx7("span", { className: "cl-count", children: plural3(words2, "word", "words") }),
-      yours && yours.model ? /* @__PURE__ */ jsxs7("span", { className: "cl-count cl-yours", title: "How much of this piece you wrote yourself. Words from a suggestion count as yours once you type inside them.", children: [
+      /* @__PURE__ */ jsx9("span", { className: "cl-count", children: plural3(words3, "word", "words") }),
+      yours && yours.model ? /* @__PURE__ */ jsxs9("span", { className: "cl-count cl-yours", title: "How much of this piece you wrote yourself. Words from a suggestion count as yours once you type inside them.", children: [
         yours.yours,
         "% your words"
       ] }) : null,
-      /* @__PURE__ */ jsx7("span", { className: "cl-grow" }),
-      /* @__PURE__ */ jsxs7("span", { className: "cl-history", role: "group", "aria-label": "History", children: [
-        /* @__PURE__ */ jsxs7("button", { className: "cl-histbtn", onClick: undo, disabled: !canUndo(), title: "Undo the last change", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "undo" }),
-          /* @__PURE__ */ jsx7("span", { children: "Undo" })
+      /* @__PURE__ */ jsx9("span", { className: "cl-grow" }),
+      /* @__PURE__ */ jsxs9("span", { className: "cl-history", role: "group", "aria-label": "History", children: [
+        /* @__PURE__ */ jsxs9("button", { className: "cl-histbtn", onClick: undo, disabled: !canUndo(), title: "Undo the last change", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "undo" }),
+          /* @__PURE__ */ jsx9("span", { children: "Undo" })
         ] }),
-        /* @__PURE__ */ jsxs7("button", { className: "cl-histbtn", onClick: redo, disabled: !canRedo(), title: "Redo what you undid", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "redo" }),
-          /* @__PURE__ */ jsx7("span", { children: "Redo" })
+        /* @__PURE__ */ jsxs9("button", { className: "cl-histbtn", onClick: redo, disabled: !canRedo(), title: "Redo what you undid", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "redo" }),
+          /* @__PURE__ */ jsx9("span", { children: "Redo" })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs7("span", { className: "cl-saved", role: "status", children: [
-        save === "saved" ? /* @__PURE__ */ jsx7(Icon2, { name: "check" }) : save === "error" ? /* @__PURE__ */ jsx7(Icon2, { name: "alert" }) : save === "local" ? /* @__PURE__ */ jsx7(Icon2, { name: "local" }) : null,
-        /* @__PURE__ */ jsx7("span", { className: "cl-savedtext", children: saveLabel })
+      /* @__PURE__ */ jsxs9("span", { className: "cl-saved", role: "status", children: [
+        save === "saved" ? /* @__PURE__ */ jsx9(Icon2, { name: "check" }) : save === "error" ? /* @__PURE__ */ jsx9(Icon2, { name: "alert" }) : save === "local" ? /* @__PURE__ */ jsx9(Icon2, { name: "local" }) : null,
+        /* @__PURE__ */ jsx9("span", { className: "cl-savedtext", children: saveLabel })
       ] }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-finish cl-scenebtn", onClick: () => {
+      /* @__PURE__ */ jsx9("button", { className: "cl-finish cl-scenebtn", onClick: () => {
         setMenu(false);
         setBring(false);
         setSheet("room");
       }, children: "Scene" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-finish", ref: bringRef, "aria-haspopup": "menu", "aria-expanded": bring, onClick: () => {
+      /* @__PURE__ */ jsx9("button", { className: "cl-finish", ref: bringRef, "aria-haspopup": "menu", "aria-expanded": bring, onClick: () => {
         setMenu(false);
         setBring((v) => !v);
       }, children: "Bring in" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-finish", onClick: () => {
+      /* @__PURE__ */ jsx9("button", { className: "cl-finish", onClick: () => {
         if (kept) return;
         setMenu(false);
         setBring(false);
         setSheet("finish");
       }, children: "Finish" })
     ] }),
-    conn === "off" && /* @__PURE__ */ jsxs7("div", { className: "cl-banner", role: "status", children: [
-      /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
+    conn === "off" && /* @__PURE__ */ jsxs9("div", { className: "cl-banner", role: "status", children: [
+      /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
       "The Clearing's saving and editor are off. Turn on The Clearing in Settings, Plugins."
     ] }),
-    /* @__PURE__ */ jsx7("div", { className: "cl-scroll", ref: scrollRef, children: /* @__PURE__ */ jsxs7("div", { className: "cl-grid", children: [
-      /* @__PURE__ */ jsxs7("article", { className: "cl-page", ref: pageRef, children: [
-        /* @__PURE__ */ jsx7(
+    /* @__PURE__ */ jsx9("div", { className: "cl-scroll", ref: scrollRef, children: /* @__PURE__ */ jsxs9("div", { className: "cl-grid", children: [
+      /* @__PURE__ */ jsxs9("article", { className: "cl-page", ref: pageRef, children: [
+        /* @__PURE__ */ jsx9(
           "textarea",
           {
             className: "cl-titlefield",
@@ -5476,7 +6408,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             }
           }
         ),
-        card && card.type === "cuts" ? /* @__PURE__ */ jsx7("div", { className: "cl-preview cl-cutview", "aria-label": "The page with proposed cuts", children: runs(body, card.cuts, card.focus).map((r, i) => r.mark ? /* @__PURE__ */ jsx7(
+        card && card.type === "cuts" ? /* @__PURE__ */ jsx9("div", { className: "cl-preview cl-cutview", "aria-label": "The page with proposed cuts", children: runs(body, card.cuts, card.focus).map((r, i) => r.mark ? /* @__PURE__ */ jsx9(
           "span",
           {
             className: "cl-cut",
@@ -5498,26 +6430,26 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             children: r.text
           },
           i
-        ) : /* @__PURE__ */ jsx7("span", { children: r.text }, i)) }) : preview && preview.inline ? /* @__PURE__ */ jsxs7("div", { className: "cl-preview", "aria-label": "The page with the suggested text", children: [
+        ) : /* @__PURE__ */ jsx9("span", { children: r.text }, i)) }) : preview && preview.inline ? /* @__PURE__ */ jsxs9("div", { className: "cl-preview", "aria-label": "The page with the suggested text", children: [
           preview.body.slice(0, preview.start),
-          preview.struck ? /* @__PURE__ */ jsx7("del", { className: "cl-struck", "aria-label": `Your words: ${preview.struck}`, children: preview.struck }) : null,
-          /* @__PURE__ */ jsx7("span", { className: "cl-proposed-page", "data-inline": "", title: "Suggested by your model. It is not in your piece unless you use it.", children: preview.body.slice(preview.start, preview.end) }),
-          preview.also ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
+          preview.struck ? /* @__PURE__ */ jsx9("del", { className: "cl-struck", "aria-label": `Your words: ${preview.struck}`, children: preview.struck }) : null,
+          /* @__PURE__ */ jsx9("span", { className: "cl-proposed-page", "data-inline": "", title: "Suggested by your model. It is not in your piece unless you use it.", children: preview.body.slice(preview.start, preview.end) }),
+          preview.also ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
             preview.body.slice(preview.end, preview.also.start),
-            /* @__PURE__ */ jsx7("del", { className: "cl-struck", "aria-label": `Your words: ${preview.also.struck}`, children: preview.also.struck }),
-            preview.also.text ? /* @__PURE__ */ jsx7("span", { className: "cl-proposed-page", "data-inline": "", children: preview.also.text }) : null,
+            /* @__PURE__ */ jsx9("del", { className: "cl-struck", "aria-label": `Your words: ${preview.also.struck}`, children: preview.also.struck }),
+            preview.also.text ? /* @__PURE__ */ jsx9("span", { className: "cl-proposed-page", "data-inline": "", children: preview.also.text }) : null,
             preview.body.slice(preview.also.start + preview.also.text.length)
           ] }) : preview.body.slice(preview.end)
-        ] }) : preview ? /* @__PURE__ */ jsxs7("div", { className: "cl-preview", "aria-label": "The page with the proposed text", children: [
+        ] }) : preview ? /* @__PURE__ */ jsxs9("div", { className: "cl-preview", "aria-label": "The page with the proposed text", children: [
           body.slice(0, preview.start),
-          /* @__PURE__ */ jsx7("span", { className: "cl-proposed-page", "data-insert": preview.insert ? "" : void 0, children: preview.text }),
+          /* @__PURE__ */ jsx9("span", { className: "cl-proposed-page", "data-insert": preview.insert ? "" : void 0, children: preview.text }),
           body.slice(preview.end).replace(/^\n/, "")
-        ] }) : /* @__PURE__ */ jsxs7("div", { className: "cl-field", children: [
-          spans.length ? /* @__PURE__ */ jsx7(MarkLayer, { body, marks: spans.map((s) => ({ ...s, kind: "ai", status: "open" })), mirrorRef: aiRef, layer: "cl-ai" }) : null,
-          /* @__PURE__ */ jsx7(MarkLayer, { body, marks: openMarks, active: current && current.id, mirrorRef, caret: caretAt }),
-          ticks.length ? /* @__PURE__ */ jsx7("div", { className: "cl-ticks", "aria-hidden": "true", children: ticks.map((t, i) => /* @__PURE__ */ jsx7("i", { style: { top: t.top, height: t.height } }, i)) }) : null,
-          nums.length ? /* @__PURE__ */ jsx7("div", { className: "cl-nums", "aria-hidden": "true", children: nums.map((x) => /* @__PURE__ */ jsx7("b", { "data-on": x.on ? "" : void 0, style: { top: x.top, left: -26 * (x.col || 0) }, children: x.n }, x.n)) }) : null,
-          /* @__PURE__ */ jsx7(
+        ] }) : /* @__PURE__ */ jsxs9("div", { className: "cl-field", children: [
+          spans.length && !drafting ? /* @__PURE__ */ jsx9(MarkLayer, { body, marks: spans.map((s) => ({ ...s, kind: "ai", status: "open" })), mirrorRef: aiRef, layer: "cl-ai" }) : null,
+          /* @__PURE__ */ jsx9(MarkLayer, { body, marks: openMarks, active: current && current.id, mirrorRef, caret: caretAt }),
+          ticks.length ? /* @__PURE__ */ jsx9("div", { className: "cl-ticks", "aria-hidden": "true", children: ticks.map((t, i) => /* @__PURE__ */ jsx9("i", { style: { top: t.top, height: t.height } }, i)) }) : null,
+          nums.length ? /* @__PURE__ */ jsx9("div", { className: "cl-nums", "aria-hidden": "true", children: nums.map((x) => /* @__PURE__ */ jsx9("b", { "data-on": x.on ? "" : void 0, style: { top: x.top, left: -26 * (x.col || 0) }, children: x.n }, x.n)) }) : null,
+          /* @__PURE__ */ jsx9(
             "textarea",
             {
               className: "cl-body",
@@ -5525,7 +6457,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
               value: body,
               "aria-label": "Your piece",
               placeholder: "Start writing.",
-              spellCheck: true,
+              spellCheck: !drafting,
               readOnly: kept,
               onChange: (e) => {
                 changeBody(e.target.value, "typing");
@@ -5543,36 +6475,36 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             }
           )
         ] }),
-        floating && note ? /* @__PURE__ */ jsx7("div", { className: "cl-pop", ref: popRef, style: { top: pop.top, left: pop.left }, children: note }, card.type === "working" ? "working" : card.type) : null
+        floating && note ? /* @__PURE__ */ jsx9("div", { className: "cl-pop", ref: popRef, style: { top: pop.top, left: pop.left }, children: note }, card.type === "working" ? "working" : card.type) : null
       ] }),
-      /* @__PURE__ */ jsxs7("aside", { className: "cl-margin", ref: marginRef, "aria-live": "polite", children: [
-        !narrow && note && !floating && /* @__PURE__ */ jsx7("div", { style: { marginTop: noteTop }, className: "cl-noteplace", ref: noteRef, children: note }, card && card.type),
-        !narrow && !welcome && (!note || floating) ? /* @__PURE__ */ jsx7("div", { className: "cl-noteplace cl-deskplace", children: desk(false) }) : null
+      /* @__PURE__ */ jsxs9("aside", { className: "cl-margin", ref: marginRef, "aria-live": "polite", children: [
+        !narrow && note && !floating && /* @__PURE__ */ jsx9("div", { style: { marginTop: noteTop }, className: "cl-noteplace", ref: noteRef, children: note }, card && card.type),
+        !narrow && !welcome && (!note || floating) ? /* @__PURE__ */ jsx9("div", { className: "cl-noteplace cl-deskplace", children: desk(false) }) : null
       ] })
     ] }) }),
-    narrow && note && !floating && /* @__PURE__ */ jsx7("div", { className: "cl-dock", children: note }),
-    narrow && !welcome && (!note || floating) ? /* @__PURE__ */ jsx7("div", { className: "cl-dock cl-deskdock", children: desk(false, true) }) : null,
-    welcome ? /* @__PURE__ */ jsx7(Welcome, { onSample: startSample, onNew: () => {
+    narrow && note && !floating && /* @__PURE__ */ jsx9("div", { className: "cl-dock", children: note }),
+    narrow && !welcome && (!note || floating) ? /* @__PURE__ */ jsx9("div", { className: "cl-dock cl-deskdock", children: desk(false, true) }) : null,
+    welcome ? /* @__PURE__ */ jsx9(Welcome, { onSample: startSample, onNew: () => {
       closeWelcome();
       newPiece();
     }, onBringIn: () => {
       closeWelcome();
       setBring(true);
     }, onModelSettings: openSettings, onClose: closeWelcome }) : null,
-    shape && !narrow && paras.length ? /* @__PURE__ */ jsx7("div", { className: "cl-overlay", children: /* @__PURE__ */ jsx7("nav", { className: "cl-shape", "aria-label": "The shape of the piece", children: (() => {
+    shape && !narrow && !drafting && paras.length ? /* @__PURE__ */ jsx9("div", { className: "cl-overlay", children: /* @__PURE__ */ jsx9("nav", { className: "cl-shape", "aria-label": "The shape of the piece", children: (() => {
       const most = Math.max(...paras.map((x) => x.words), 1);
       const live2 = openMarks.filter((m) => m.kind !== "kept" && m.kind !== "word");
       return paras.map((x, i) => {
         const n = live2.filter((m) => m.start >= x.start && m.start < x.end).length;
-        return /* @__PURE__ */ jsxs7("button", { className: "cl-bar", onClick: () => goTo(x.start), "aria-label": `Paragraph ${i + 1}, ${plural3(x.words, "word", "words")}${n ? `, ${plural3(n, "note", "notes")}` : ""}`, children: [
-          /* @__PURE__ */ jsx7("i", { style: { width: `${Math.max(8, Math.round(x.words / most * 100))}%` } }),
-          n ? /* @__PURE__ */ jsx7("b", { "aria-hidden": "true" }) : null
+        return /* @__PURE__ */ jsxs9("button", { className: "cl-bar", onClick: () => goTo(x.start), "aria-label": `Paragraph ${i + 1}, ${plural3(x.words, "word", "words")}${n ? `, ${plural3(n, "note", "notes")}` : ""}`, children: [
+          /* @__PURE__ */ jsx9("i", { style: { width: `${Math.max(8, Math.round(x.words / most * 100))}%` } }),
+          n ? /* @__PURE__ */ jsx9("b", { "aria-hidden": "true" }) : null
         ] }, i);
       });
     })() }) }) : null,
-    /* @__PURE__ */ jsx7("div", { className: "cl-overlay", children: /* @__PURE__ */ jsxs7("div", { className: "cl-askwrap", children: [
-      ask.open && /* @__PURE__ */ jsxs7("div", { className: "cl-hits", role: "listbox", "aria-label": "Passes", children: [
-        hits.length ? hits.map((t, i) => /* @__PURE__ */ jsxs7(
+    /* @__PURE__ */ jsx9("div", { className: "cl-overlay", children: /* @__PURE__ */ jsxs9("div", { className: "cl-askwrap", children: [
+      ask.open && /* @__PURE__ */ jsxs9("div", { className: "cl-hits", role: "listbox", "aria-label": "Passes", children: [
+        hits.length ? hits.map((t, i) => /* @__PURE__ */ jsxs9(
           "button",
           {
             role: "option",
@@ -5582,24 +6514,24 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             onMouseEnter: () => setAsk((a) => ({ ...a, sel: i })),
             onClick: () => runHit(t),
             children: [
-              /* @__PURE__ */ jsx7("strong", { children: t.title }),
-              /* @__PURE__ */ jsx7("span", { children: t.kind === "local" || t.kind === "words" ? BUILT_IN : t.for ? `${t.group} · ${shortFor(t.for)}` : t.group })
+              /* @__PURE__ */ jsx9("strong", { children: t.title }),
+              /* @__PURE__ */ jsx9("span", { children: t.kind === "local" || t.kind === "words" ? BUILT_IN : t.for ? `${t.group} · ${shortFor(t.for)}` : t.group })
             ]
           },
           t.id
         )) : null,
-        /* @__PURE__ */ jsxs7("button", { className: "cl-hit cl-allhit", onMouseDown: (e) => e.preventDefault(), onClick: () => {
+        /* @__PURE__ */ jsxs9("button", { className: "cl-hit cl-allhit", onMouseDown: (e) => e.preventDefault(), onClick: () => {
           setAsk({ open: false, q: "", sel: 0 });
           setSheet("library");
         }, children: [
-          /* @__PURE__ */ jsx7("strong", { children: "All methods" }),
-          /* @__PURE__ */ jsx7("span", { children: "Every pass, method, craft path and figure, by group" })
+          /* @__PURE__ */ jsx9("strong", { children: "All methods" }),
+          /* @__PURE__ */ jsx9("span", { children: "Every pass, method, craft path and figure, by group" })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs7("div", { className: "cl-askrow", children: [
-        /* @__PURE__ */ jsxs7("label", { className: "cl-ask", "data-open": ask.open ? "" : void 0, onClick: () => !ask.open && openAsk(), children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "search" }),
-          ask.open ? /* @__PURE__ */ jsx7(
+      /* @__PURE__ */ jsxs9("div", { className: "cl-askrow", children: [
+        drafting ? /* @__PURE__ */ jsx9("div", { className: "cl-ask", "data-drafting": "", role: "status", children: /* @__PURE__ */ jsx9("span", { children: COPY.draft.quiet }) }) : /* @__PURE__ */ jsxs9("label", { className: "cl-ask", "data-open": ask.open ? "" : void 0, onClick: () => !ask.open && openAsk(), children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "search" }),
+          ask.open ? /* @__PURE__ */ jsx9(
             "input",
             {
               className: "cl-askinput",
@@ -5614,10 +6546,10 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
               onKeyDown: askKeys,
               onBlur: askBlur
             }
-          ) : /* @__PURE__ */ jsx7("span", { children: "Ask for help with this piece" }),
-          /* @__PURE__ */ jsx7("span", { className: "cl-kbd", children: MOD })
+          ) : /* @__PURE__ */ jsx9("span", { children: "Ask for help with this piece" }),
+          /* @__PURE__ */ jsx9("span", { className: "cl-kbd", children: MOD })
         ] }),
-        speech && !speech.ready && rec.phase === "idle" ? null : /* @__PURE__ */ jsx7(
+        speech && !speech.ready && rec.phase === "idle" ? null : /* @__PURE__ */ jsx9(
           "button",
           {
             className: "cl-mic",
@@ -5628,19 +6560,19 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             title: rec.phase === "recording" ? "Stop" : `Talk it through${speechLine ? `. ${speechLine}` : ""}`,
             onMouseDown: (e) => e.preventDefault(),
             onClick: dictate,
-            children: rec.phase === "recording" ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-              /* @__PURE__ */ jsx7(Icon2, { name: "stop" }),
-              /* @__PURE__ */ jsx7(RecTime, { since: rec.started })
-            ] }) : rec.phase === "working" || rec.phase === "starting" ? /* @__PURE__ */ jsxs7("span", { className: "cl-dots", "aria-hidden": "true", children: [
-              /* @__PURE__ */ jsx7("i", {}),
-              /* @__PURE__ */ jsx7("i", {}),
-              /* @__PURE__ */ jsx7("i", {})
-            ] }) : /* @__PURE__ */ jsx7(Icon2, { name: "mic" })
+            children: rec.phase === "recording" ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+              /* @__PURE__ */ jsx9(Icon2, { name: "stop" }),
+              /* @__PURE__ */ jsx9(RecTime, { since: rec.started })
+            ] }) : rec.phase === "working" || rec.phase === "starting" ? /* @__PURE__ */ jsxs9("span", { className: "cl-dots", "aria-hidden": "true", children: [
+              /* @__PURE__ */ jsx9("i", {}),
+              /* @__PURE__ */ jsx9("i", {}),
+              /* @__PURE__ */ jsx9("i", {})
+            ] }) : /* @__PURE__ */ jsx9(Icon2, { name: "mic" })
           }
         )
       ] })
     ] }) }),
-    menu && /* @__PURE__ */ jsx7(
+    menu && /* @__PURE__ */ jsx9(
       TitleMenu,
       {
         pieces,
@@ -5650,6 +6582,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
         conn,
         shape,
         onVoice: toggleVoice,
+        onDraft: drafting ? finishDrafting : startDrafting,
         onShape: () => {
           setShape((v) => {
             store().set("shape", !v);
@@ -5662,8 +6595,11 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
         onFile: () => pickFile("any"),
         onTrash: trashPiece,
         onSheet: (s) => {
-          setMenu(false);
-          setSheet(s);
+          if (s === "keepers") openKeepers();
+          else {
+            setMenu(false);
+            setSheet(s);
+          }
         },
         onScene: (s) => {
           setScene(s);
@@ -5672,48 +6608,50 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
         onClose: () => setMenu(false)
       }
     ),
-    bring && /* @__PURE__ */ jsx7(BringMenu, { speech, speechLine, onFile: pickFile, onLink: () => {
+    bring && /* @__PURE__ */ jsx9(BringMenu, { speech, speechLine, onFile: pickFile, onLink: () => {
       setBring(false);
       setSheet("link");
     }, onPaste: () => {
       setBring(false);
       setSheet("paste");
     }, onDictate: dictate, recording: rec.phase !== "idle", off: conn !== "ok", onClose: () => setBring(false) }),
-    /* @__PURE__ */ jsx7("input", { type: "file", ref: fileRef, accept: ACCEPT.any, style: { display: "none" }, onChange: (e) => {
+    /* @__PURE__ */ jsx9("input", { type: "file", ref: fileRef, accept: ACCEPT.any, style: { display: "none" }, onChange: (e) => {
       openFile(e.target.files && e.target.files[0]);
       e.target.value = "";
     } }),
-    sheet && /* @__PURE__ */ jsxs7("div", { className: "cl-shade", ref: shadeRef, tabIndex: -1, onMouseDown: (e) => {
+    sheet && /* @__PURE__ */ jsxs9("div", { className: "cl-shade", ref: shadeRef, tabIndex: -1, onMouseDown: (e) => {
       if (e.target === e.currentTarget) setSheet(null);
     }, children: [
-      sheet === "finish" && /* @__PURE__ */ jsx7(FinishSheet, { title, body, piece, conn, onClose: () => setSheet(null), onFinished: (p) => setPiece((x) => ({ ...x, ...p })), flush }),
-      sheet === "history" && /* @__PURE__ */ jsx7(HistorySheet, { piece, current: body, onClose: () => setSheet(null), onRestore: (p) => {
+      sheet === "finish" && /* @__PURE__ */ jsx9(FinishSheet, { title, body, piece, conn, onClose: () => setSheet(null), onFinished: (p) => setPiece((x) => ({ ...x, ...p })), flush }),
+      sheet === "history" && /* @__PURE__ */ jsx9(HistorySheet, { piece, current: body, onClose: () => setSheet(null), onRestore: (p) => {
         open(p);
         setSheet(null);
       }, flush }),
-      sheet === "link" && /* @__PURE__ */ jsx7(LinkSheet, { conn, onClose: () => setSheet(null), onNew: (t, b, u) => newPieceFrom(t, b, u), onInsert: (text) => {
+      sheet === "link" && /* @__PURE__ */ jsx9(LinkSheet, { conn, onClose: () => setSheet(null), onNew: (t, b, u) => newPieceFrom(t, b, u), onInsert: (text) => {
         insertAtCursor(text, true);
         setSheet(null);
       } }),
-      sheet === "paste" && /* @__PURE__ */ jsx7(PasteSheet, { onClose: () => setSheet(null), conn, onNew: (b) => {
+      sheet === "paste" && /* @__PURE__ */ jsx9(PasteSheet, { onClose: () => setSheet(null), conn, onNew: (b) => {
         const f = fromFile("", b);
         newPieceFrom(f.title, f.body);
       }, onInsert: (text) => {
         insertAtCursor(text, true);
         setSheet(null);
       } }),
-      sheet === "trash" && /* @__PURE__ */ jsx7(TrashSheet, { onClose: () => setSheet(null), onRestore: restorePiece, onDeleted: setTrash }),
-      sheet === "about" && /* @__PURE__ */ jsx7(AboutSheet, { targets: roomTargets, suggestions: settings.suggestions, onClose: () => setSheet(null), onLibrary: () => setSheet("library") }),
-      sheet === "library" && /* @__PURE__ */ jsx7(LibrarySheet, { targets: roomTargets, onClose: () => setSheet(null), onRun: (t) => {
+      sheet === "trash" && /* @__PURE__ */ jsx9(TrashSheet, { onClose: () => setSheet(null), onRestore: restorePiece, onDeleted: setTrash }),
+      sheet === "about" && /* @__PURE__ */ jsx9(AboutSheet, { targets: roomTargets, suggestions: settings.suggestions, onClose: () => setSheet(null), onLibrary: () => setSheet("library") }),
+      sheet === "library" && /* @__PURE__ */ jsx9(LibrarySheet, { targets: roomTargets, onClose: () => setSheet(null), onRun: (t) => {
         setSheet(null);
         runTarget(t);
       } }),
-      sheet === "guidance" && /* @__PURE__ */ jsx7(GuidanceSheet, { piece, conn, onClose: () => setSheet(null), onVoice: toggleVoice, onRun: (id) => {
+      sheet === "guidance" && /* @__PURE__ */ jsx9(GuidanceSheet, { piece, conn, onClose: () => setSheet(null), onVoice: toggleVoice, onRun: (id) => {
         setSheet(null);
         runTarget(TARGETS.find((x) => x.id === id));
       }, onHome: () => setSheet("home") }),
-      sheet === "home" && /* @__PURE__ */ jsx7(HomeSheet, { conn, onClose: () => setSheet(null), flush }),
-      sheet === "room" && /* @__PURE__ */ jsx7(RoomSheet, { scene, look, picture, conn, suggestions: settings.suggestions, onSuggestions: setSuggestions, onPicture: setPicture, onScene: chooseScene, onLook: setLookKey, onClose: () => setSheet(null) })
+      sheet === "home" && /* @__PURE__ */ jsx9(HomeSheet, { conn, onClose: () => setSheet(null), flush }),
+      sheet === "practice" && /* @__PURE__ */ jsx9(PracticeSheet, { io: IO, piece, body, onClose: () => setSheet(null), onUse: useShorter }),
+      sheet === "keepers" && /* @__PURE__ */ jsx9(KeepersSheet, { io: IO, piece, here: keepHere, onClose: () => setSheet(null) }),
+      sheet === "room" && /* @__PURE__ */ jsx9(RoomSheet, { scene, look, picture, conn, suggestions: settings.suggestions, onSuggestions: setSuggestions, onPicture: setPicture, onScene: chooseScene, onLook: setLookKey, onClose: () => setSheet(null) })
     ] })
   ] });
   function rewriteHere() {
@@ -5776,7 +6714,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
   }
   function spotCard(m) {
     const trying = walk.trying && walk.trying.id === m.id ? walk.trying : null;
-    const tryit = trying ? /* @__PURE__ */ jsx7(
+    const tryit = trying ? /* @__PURE__ */ jsx9(
       TryIt,
       {
         m,
@@ -5789,7 +6727,7 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       }
     ) : null;
     if (walk.kind === "figures") {
-      return /* @__PURE__ */ jsx7(
+      return /* @__PURE__ */ jsx9(
         FigureNote,
         {
           m,
@@ -5818,51 +6756,52 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       const mine = walk.trying && walk.trying.id === x.id ? tryit : null;
       const blank = showing && /\[[^\]\n]{1,120}\]/.test(x.try || "");
       const flags = (showing || used) && x.unsupported && x.unsupported.length;
-      return /* @__PURE__ */ jsxs7(Fragment2, { children: [
-        used ? null : /* @__PURE__ */ jsx7("p", { className: "cl-hero-quote cl-spot-quote", children: x.quote }),
-        /* @__PURE__ */ jsx7("p", { className: "cl-spot-def", children: x.definition }),
-        /* @__PURE__ */ jsx7("h4", { className: "cl-spot-h", children: "Why here" }),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: x.text }),
-        flags ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsxs7("span", { children: [
+      return /* @__PURE__ */ jsxs9(Fragment3, { children: [
+        used ? null : /* @__PURE__ */ jsx9("p", { className: "cl-hero-quote cl-spot-quote", children: x.quote }),
+        /* @__PURE__ */ jsx9("p", { className: "cl-spot-def", children: x.definition }),
+        /* @__PURE__ */ jsx9("h4", { className: "cl-spot-h", children: "Why here" }),
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: x.text }),
+        flags ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsxs9("span", { children: [
             "Adds something your piece doesn't say: ",
             x.unsupported.map((u) => `“${String(u).replace(/^['"‘“]|['"’”]$/g, "")}”`).join(", ")
           ] })
         ] }) : null,
-        blank ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsx7("span", { children: "Leaves a blank for what only you know" })
+        blank ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsx9("span", { children: "Leaves a blank for what only you know" })
         ] }) : null,
-        used ? /* @__PURE__ */ jsxs7("div", { className: "cl-used-row", children: [
-          /* @__PURE__ */ jsxs7("p", { className: "cl-say cl-usedline", children: [
-            /* @__PURE__ */ jsx7(Icon2, { name: "check" }),
-            /* @__PURE__ */ jsx7("span", { children: "Used." })
+        used ? /* @__PURE__ */ jsxs9("div", { className: "cl-used-row", children: [
+          /* @__PURE__ */ jsxs9("p", { className: "cl-say cl-usedline", children: [
+            /* @__PURE__ */ jsx9(Icon2, { name: "check" }),
+            /* @__PURE__ */ jsx9("span", { children: "Used." })
           ] }),
-          /* @__PURE__ */ jsxs7("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
-            /* @__PURE__ */ jsx7(Icon2, { name: "undo" }),
+          /* @__PURE__ */ jsxs9("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
+            /* @__PURE__ */ jsx9(Icon2, { name: "undo" }),
             "Undo"
           ] }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: nextChange, children: items.some((y) => y.status === "open" && y.id !== x.id) ? "Next" : "Done" })
-        ] }) : changed(x) ? /* @__PURE__ */ jsx7("p", { className: "cl-say", children: "You changed these words since the editor read them." }) : showing ? /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => x.cutChange ? useCutChange(x) : useShown(x), children: "Use this" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Keep mine" })
-        ] }) : mine || /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          canShow ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => x.cutChange ? showCutChange(x) : x.try ? showMe(x) : runTarget(TARGETS.find((t) => t.id === "apply"), { selection: { start: x.start, end: x.end }, note: x.text, item: x.item, why: x.text, keepWalk: true }), children: "Show me" }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": canShow ? "ghost" : "primary", onClick: () => tryStart(x), children: "Try it myself" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn cl-last", "data-v": "link", onClick: () => {
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: nextChange, children: items.some((y) => y.status === "open" && y.id !== x.id) ? "Next" : "Done" })
+        ] }) : changed(x) ? /* @__PURE__ */ jsx9("p", { className: "cl-say", children: "You changed these words since the editor read them." }) : showing ? /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => x.cutChange ? useCutChange(x) : useShown(x), children: "Use this" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Keep mine" })
+        ] }) : mine || /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          canShow ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => x.cutChange ? showCutChange(x) : x.try ? showMe(x) : runTarget(TARGETS.find((t) => t.id === "apply"), { selection: { start: x.start, end: x.end }, note: x.text, item: x.item, why: x.text, keepWalk: true }), children: "Show me" }) : null,
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": canShow ? "ghost" : "primary", onClick: () => tryStart(x), children: "Try it myself" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn cl-last", "data-v": "link", onClick: () => {
             setStatus(x.id, "left");
             step(1);
           }, children: "Leave it" })
         ] })
       ] });
     };
-    return /* @__PURE__ */ jsx7(OppsList, { items, active: m, onPick: pickSpot, onClose: closeSpots, renderActive: active, model: walk.model });
+    return /* @__PURE__ */ jsx9(OppsList, { items, active: m, onPick: pickSpot, onClose: closeSpots, renderActive: active, model: walk.model });
   }
   function desk(compact, bar) {
+    if (piece && piece.drafting) return /* @__PURE__ */ jsx9(DraftingNote, { busy: finishing, onDone: finishDrafting });
     if (bring) return null;
     const reading = !!card && card.type === "working" && card.pass.kind === "read";
-    return /* @__PURE__ */ jsx7(
+    return /* @__PURE__ */ jsx9(
       Desk,
       {
         compact,
@@ -5881,6 +6820,8 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
         canRewrite: settings.suggestions && conn === "ok" && !!piece && !piece.local,
         canTalk: !!(speech && speech.ready),
         canBringIn: true,
+        canDraft: conn === "ok" && !!piece && !piece.local && !piece.cached,
+        onDraft: startDrafting,
         onRead: () => runTarget(TARGETS.find((x) => x.id === "read")),
         onFigures: () => runTarget(TARGETS.find((x) => x.id === "figures")),
         onOpps: () => runTarget(TARGETS.find((x) => x.id === "opportunities")),
@@ -5897,31 +6838,31 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
   }
   function renderCard() {
     if (!card) return null;
-    const parts = (s) => String(s).split(" · ").flatMap((x, i) => i ? [" · ", /* @__PURE__ */ jsx7("span", { className: "cl-part", children: x }, i)] : [/* @__PURE__ */ jsx7("span", { className: "cl-part", children: x }, i)]);
-    const meta = (left, right, model) => /* @__PURE__ */ jsxs7(Fragment2, { children: [
-      /* @__PURE__ */ jsxs7("div", { className: "cl-meta", children: [
-        /* @__PURE__ */ jsx7("span", { children: parts(left) }),
-        /* @__PURE__ */ jsx7("span", { children: right || "" })
+    const parts = (s) => String(s).split(" · ").flatMap((x, i) => i ? [" · ", /* @__PURE__ */ jsx9("span", { className: "cl-part", children: x }, i)] : [/* @__PURE__ */ jsx9("span", { className: "cl-part", children: x }, i)]);
+    const meta = (left, right, model) => /* @__PURE__ */ jsxs9(Fragment3, { children: [
+      /* @__PURE__ */ jsxs9("div", { className: "cl-meta", children: [
+        /* @__PURE__ */ jsx9("span", { children: parts(left) }),
+        /* @__PURE__ */ jsx9("span", { children: right || "" })
       ] }),
-      model ? /* @__PURE__ */ jsx7("p", { className: "cl-prov", title: `Written by ${model}`, children: "Suggested by your model" }) : null
+      model ? /* @__PURE__ */ jsx9("p", { className: "cl-prov", title: `Written by ${model}`, children: "Suggested by your model" }) : null
     ] });
-    if (card.type === "working" && card.pass.kind === "read") return /* @__PURE__ */ jsx7(ReadProgress, { phase: card.pass.phase, words: card.pass.words || wordCount(body), elapsed: (Date.now() - card.at) / 1e3, sections: card.pass.sections, partial: card.pass.result, onStop: stop });
-    if (card.type === "working" && !(card.anchor && (card.pass.kind === "rewrite" || card.pass.kind === "ask"))) return /* @__PURE__ */ jsx7(Working, { card, onStop: stop });
-    if (card.type === "used") return /* @__PURE__ */ jsx7("div", { className: "cl-note cl-usednote", role: "status", children: /* @__PURE__ */ jsxs7("div", { className: "cl-used-row", children: [
-      /* @__PURE__ */ jsxs7("p", { className: "cl-say cl-usedline", children: [
-        /* @__PURE__ */ jsx7(Icon2, { name: "check" }),
-        /* @__PURE__ */ jsx7("span", { children: "Used." })
+    if (card.type === "working" && card.pass.kind === "read") return /* @__PURE__ */ jsx9(ReadProgress, { phase: card.pass.phase, words: card.pass.words || wordCount(body), elapsed: (Date.now() - card.at) / 1e3, sections: card.pass.sections, partial: card.pass.result, onStop: stop });
+    if (card.type === "working" && !(card.anchor && (card.pass.kind === "rewrite" || card.pass.kind === "ask"))) return /* @__PURE__ */ jsx9(Working, { card, onStop: stop });
+    if (card.type === "used") return /* @__PURE__ */ jsx9("div", { className: "cl-note cl-usednote", role: "status", children: /* @__PURE__ */ jsxs9("div", { className: "cl-used-row", children: [
+      /* @__PURE__ */ jsxs9("p", { className: "cl-say cl-usedline", children: [
+        /* @__PURE__ */ jsx9(Icon2, { name: "check" }),
+        /* @__PURE__ */ jsx9("span", { children: "Used." })
       ] }),
-      /* @__PURE__ */ jsxs7("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
-        /* @__PURE__ */ jsx7(Icon2, { name: "undo" }),
+      /* @__PURE__ */ jsxs9("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
+        /* @__PURE__ */ jsx9(Icon2, { name: "undo" }),
         "Undo"
       ] })
     ] }) });
     if (card.type === "readresult" && walk) {
       const cur = current;
-      const flagLine = (m) => m && m.unsupported && m.unsupported.length ? /* @__PURE__ */ jsxs7("p", { className: "cl-read-flag", children: [
-        /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-        /* @__PURE__ */ jsxs7("span", { children: [
+      const flagLine = (m) => m && m.unsupported && m.unsupported.length ? /* @__PURE__ */ jsxs9("p", { className: "cl-read-flag", children: [
+        /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+        /* @__PURE__ */ jsxs9("span", { children: [
           "Adds something your piece doesn't say: ",
           m.unsupported.map((x) => `“${String(x).replace(/^['"‘“]|['"’”]$/g, "")}”`).join(", ")
         ] })
@@ -5929,59 +6870,59 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       const actions = (c) => {
         const m = cur && cur.n === c.n && walk.showing !== "cut" ? cur : null;
         if (!m) return null;
-        if (walk.used === m.id) return /* @__PURE__ */ jsxs7("div", { className: "cl-used-row", children: [
-          /* @__PURE__ */ jsxs7("p", { className: "cl-say cl-usedline", children: [
-            /* @__PURE__ */ jsx7(Icon2, { name: "check" }),
-            /* @__PURE__ */ jsx7("span", { children: walk.usedPair ? `Used, with change ${m.pairNext}.` : "Used." })
+        if (walk.used === m.id) return /* @__PURE__ */ jsxs9("div", { className: "cl-used-row", children: [
+          /* @__PURE__ */ jsxs9("p", { className: "cl-say cl-usedline", children: [
+            /* @__PURE__ */ jsx9(Icon2, { name: "check" }),
+            /* @__PURE__ */ jsx9("span", { children: walk.usedPair ? `Used, with change ${m.pairNext}.` : "Used." })
           ] }),
-          /* @__PURE__ */ jsxs7("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
-            /* @__PURE__ */ jsx7(Icon2, { name: "undo" }),
+          /* @__PURE__ */ jsxs9("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
+            /* @__PURE__ */ jsx9(Icon2, { name: "undo" }),
             "Undo"
           ] }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: nextChange, children: "Next change" })
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: nextChange, children: "Next change" })
         ] });
         const partner = walk.showing === m.id && !m.cutChange ? partnerOf(m) : null;
-        if (walk.showing === m.id) return /* @__PURE__ */ jsxs7(Fragment2, { children: [
+        if (walk.showing === m.id) return /* @__PURE__ */ jsxs9(Fragment3, { children: [
           flagLine(m),
-          partner ? /* @__PURE__ */ jsxs7("p", { className: "cl-read-pair", children: [
+          partner ? /* @__PURE__ */ jsxs9("p", { className: "cl-read-pair", children: [
             "This also cuts the repeated news in paragraph ",
             body.slice(0, partner.start).split(/\n\s*\n/).length,
             "."
           ] }) : null,
-          /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => m.cutChange ? useCutChange(m) : partner ? usePair(m, partner) : useShown(m), children: "Use this" }),
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Keep mine" })
+          /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => m.cutChange ? useCutChange(m) : partner ? usePair(m, partner) : useShown(m), children: "Use this" }),
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Keep mine" })
           ] })
         ] });
-        if (m.status === "used") return /* @__PURE__ */ jsxs7("p", { className: "cl-say cl-usedline", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "check" }),
-          /* @__PURE__ */ jsx7("span", { children: "Used." })
+        if (m.status === "used") return /* @__PURE__ */ jsxs9("p", { className: "cl-say cl-usedline", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "check" }),
+          /* @__PURE__ */ jsx9("span", { children: "Used." })
         ] });
         const can = m.try || m.cutChange;
-        return /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          can ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => m.cutChange ? showCutChange(m) : showMe(m), children: "Show me" }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": can ? "link" : "primary", onClick: () => fixMyself(m), children: "Edit it myself" })
+        return /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          can ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => m.cutChange ? showCutChange(m) : showMe(m), children: "Show me" }) : null,
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": can ? "link" : "primary", onClick: () => fixMyself(m), children: "Edit it myself" })
         ] });
       };
-      const cutRow = walk.cut ? walk.showing === "cut" ? /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: useCut, children: "Use this" }),
-        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Keep mine" })
-      ] }) : null : walk.used === "cut" ? /* @__PURE__ */ jsxs7("div", { className: "cl-used-row", children: [
-        /* @__PURE__ */ jsxs7("p", { className: "cl-say cl-usedline", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "check" }),
-          /* @__PURE__ */ jsx7("span", { children: "Cut." })
+      const cutRow = walk.cut ? walk.showing === "cut" ? /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+        /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: useCut, children: "Use this" }),
+        /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Keep mine" })
+      ] }) : null : walk.used === "cut" ? /* @__PURE__ */ jsxs9("div", { className: "cl-used-row", children: [
+        /* @__PURE__ */ jsxs9("p", { className: "cl-say cl-usedline", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "check" }),
+          /* @__PURE__ */ jsx9("span", { children: "Cut." })
         ] }),
-        /* @__PURE__ */ jsxs7("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "undo" }),
+        /* @__PURE__ */ jsxs9("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "undo" }),
           "Undo"
         ] })
       ] }) : null;
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-roomread", children: [
-        /* @__PURE__ */ jsx7("button", { className: "cl-x", "aria-label": "Close the read", onClick: () => {
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-roomread", children: [
+        /* @__PURE__ */ jsx9("button", { className: "cl-x", "aria-label": "Close the read", onClick: () => {
           backToMine();
           done();
-        }, children: /* @__PURE__ */ jsx7(Icon2, { name: "close" }) }),
-        /* @__PURE__ */ jsx7(
+        }, children: /* @__PURE__ */ jsx9(Icon2, { name: "close" }) }),
+        /* @__PURE__ */ jsx9(
           ReadResult,
           {
             result: walk.result,
@@ -6009,39 +6950,43 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             onRunOwn: () => runTarget(TARGETS.find((x) => x.id === "read"))
           }
         ),
-        walk.sample ? null : /* @__PURE__ */ jsx7("p", { className: "cl-prov", title: walk.model ? `Written by ${walk.model}` : void 0, children: "Suggested by your model" })
+        walk.sample ? null : /* @__PURE__ */ jsx9("p", { className: "cl-prov", title: walk.model ? `Written by ${walk.model}` : void 0, children: "Suggested by your model" })
       ] });
     }
-    if (card.type === "busy") return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+    if (card.type === "busy") return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
       meta(card.title),
-      /* @__PURE__ */ jsxs7("p", { className: "cl-working", children: [
-        /* @__PURE__ */ jsxs7("span", { className: "cl-dots", "aria-hidden": "true", children: [
-          /* @__PURE__ */ jsx7("i", {}),
-          /* @__PURE__ */ jsx7("i", {}),
-          /* @__PURE__ */ jsx7("i", {})
+      /* @__PURE__ */ jsxs9("p", { className: "cl-working", children: [
+        /* @__PURE__ */ jsxs9("span", { className: "cl-dots", "aria-hidden": "true", children: [
+          /* @__PURE__ */ jsx9("i", {}),
+          /* @__PURE__ */ jsx9("i", {}),
+          /* @__PURE__ */ jsx9("i", {})
         ] }),
         card.say
       ] })
     ] });
     if (card.type === "words") {
       const fromModel = card.suggestions && card.suggestions.some((o) => o.text === card.current);
-      return /* @__PURE__ */ jsx7(WordCard, { card, canSuggest: conn === "ok" && piece && !piece.local && settings.suggestions, onSuggest: () => suggest(card), onTry: tryWord, onDone: () => {
+      return /* @__PURE__ */ jsx9(WordCard, { card, canSuggest: conn === "ok" && piece && !piece.local && settings.suggestions, onSuggest: () => suggest(card), onTry: tryWord, onDone: () => {
         if (!card.moved && card.current !== card.original) logDecisions([fromModel ? { kind: "wording", original: card.original, chosen: card.current, choice: "chose", model: card.model } : { kind: "word", original: card.original, chosen: card.current, choice: "chose" }]);
         setCard(null);
       }, onToggle: () => setCard((c) => ({ ...c, all: !c.all })), onDict: () => setCard((c) => ({ ...c, dict: true })) });
     }
     if (card.type === "tools") {
       const text = body.slice(card.start, card.end);
-      const canAsk = settings.suggestions && conn === "ok" && piece && !piece.local;
+      const canAsk = settings.suggestions && conn === "ok" && piece && !piece.local && !drafting;
       const rw = TARGETS.find((x) => x.id === "rewrite"), sel2 = { start: card.start, end: card.end };
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-selbar", role: "toolbar", "aria-label": "Tools for your selection", children: [
-        card.word ? /* @__PURE__ */ jsx7("button", { className: "cl-barbtn", onClick: () => lookWord(card.start, card.end), children: "Other words" }) : null,
-        canAsk && !card.word && text.length <= 2e3 ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-barbtn", onClick: () => runTarget(rw, { selection: sel2 }), children: "Rewrite" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-barbtn", onClick: () => runTarget({ ...rw, title: "Tighten" }, { selection: sel2, move: "tighter" }), children: "Tighten" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-barbtn", onClick: () => runTarget({ ...rw, title: "Make it concrete" }, { selection: sel2, move: "concrete" }), children: "Make it concrete" })
+      const canKeep = conn === "ok" && !!piece && !piece.local && !piece.cached && keepable(text).ok;
+      const keepBtn = canKeep ? /* @__PURE__ */ jsx9("button", { className: "cl-barbtn", onClick: () => keepSelection(card.start, card.end), children: "Keep" }) : null;
+      if (drafting) return keepBtn ? /* @__PURE__ */ jsx9("div", { className: "cl-selbar", role: "toolbar", "aria-label": "Tools for your selection", children: keepBtn }) : null;
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-selbar", role: "toolbar", "aria-label": "Tools for your selection", children: [
+        card.word ? /* @__PURE__ */ jsx9("button", { className: "cl-barbtn", onClick: () => lookWord(card.start, card.end), children: "Other words" }) : null,
+        canAsk && !card.word && text.length <= 2e3 ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-barbtn", onClick: () => runTarget(rw, { selection: sel2 }), children: "Rewrite" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-barbtn", onClick: () => runTarget({ ...rw, title: "Tighten" }, { selection: sel2, move: "tighter" }), children: "Tighten" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-barbtn", onClick: () => runTarget({ ...rw, title: "Make it concrete" }, { selection: sel2, move: "concrete" }), children: "Make it concrete" })
         ] }) : null,
-        /* @__PURE__ */ jsx7("button", { className: "cl-barbtn", onClick: () => {
+        keepBtn,
+        /* @__PURE__ */ jsx9("button", { className: "cl-barbtn", onClick: () => {
           setCard(null);
           openAsk();
         }, children: "Ask" })
@@ -6050,27 +6995,27 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
     if (card.type === "working" && card.anchor && (card.pass.kind === "rewrite" || card.pass.kind === "ask")) {
       const got = card.pass.result && Array.isArray(card.pass.result.options) ? card.pass.result.options : [];
       const pseudo = { type: "rewrite", start: card.anchor.start, end: card.anchor.end, original: body.slice(card.anchor.start, card.anchor.end), options: got };
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", "aria-busy": "true", children: [
-        /* @__PURE__ */ jsx7("div", { className: "cl-hero-head", children: /* @__PURE__ */ jsx7("h3", { className: "cl-hero-title cl-suggest-title", children: card.pass.kind === "ask" && card.pass.instruction ? `Ask the editor: “${card.pass.instruction}”` : card.pass.title }) }),
-        /* @__PURE__ */ jsx7(Tiles, { options: got, pick: card.pick == null ? -1 : card.pick, onPick: (i) => {
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", "aria-busy": "true", children: [
+        /* @__PURE__ */ jsx9("div", { className: "cl-hero-head", children: /* @__PURE__ */ jsx9("h3", { className: "cl-hero-title cl-suggest-title", children: card.pass.kind === "ask" && card.pass.instruction ? `Ask the editor: “${card.pass.instruction}”` : card.pass.title }) }),
+        /* @__PURE__ */ jsx9(Tiles, { options: got, pick: card.pick == null ? -1 : card.pick, onPick: (i) => {
           setCard((c) => ({ ...c, pick: i }));
           tryOption(i, pseudo);
         } }),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
             setPreview(null);
             stop();
           }, children: "Stop" }),
-          /* @__PURE__ */ jsxs7("span", { className: "cl-working cl-filling", role: "status", children: [
-            /* @__PURE__ */ jsxs7("span", { className: "cl-dots", "aria-hidden": "true", children: [
-              /* @__PURE__ */ jsx7("i", {}),
-              /* @__PURE__ */ jsx7("i", {}),
-              /* @__PURE__ */ jsx7("i", {})
+          /* @__PURE__ */ jsxs9("span", { className: "cl-working cl-filling", role: "status", children: [
+            /* @__PURE__ */ jsxs9("span", { className: "cl-dots", "aria-hidden": "true", children: [
+              /* @__PURE__ */ jsx9("i", {}),
+              /* @__PURE__ */ jsx9("i", {}),
+              /* @__PURE__ */ jsx9("i", {})
             ] }),
             got.length ? `${got.length} of 3 ready` : "Writing three ways"
           ] })
         ] }),
-        got.length ? /* @__PURE__ */ jsx7("p", { className: "cl-prov", children: "Suggested by your model" }) : null
+        got.length ? /* @__PURE__ */ jsx9("p", { className: "cl-prov", children: "Suggested by your model" }) : null
       ] });
     }
     if (card.type === "rewrite" || card.type === "next") {
@@ -6083,32 +7028,32 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       };
       const head = card.kind === "ask" && card.instruction ? `Ask the editor: “${card.instruction.length > 70 ? `${card.instruction.slice(0, 67)}…` : card.instruction}”` : next ? "A next sentence" : card.title;
       const blank = o && /\[[^\]\n]{1,120}\]/.test(card.edit != null ? card.edit : o.text);
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note cl-suggest", children: [
-        /* @__PURE__ */ jsxs7("div", { className: "cl-hero-head", children: [
-          /* @__PURE__ */ jsx7("h3", { className: "cl-hero-title cl-suggest-title", children: head }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-x", "aria-label": "Close", onClick: keepMine, children: /* @__PURE__ */ jsx7(Icon2, { name: "close" }) })
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note cl-suggest", children: [
+        /* @__PURE__ */ jsxs9("div", { className: "cl-hero-head", children: [
+          /* @__PURE__ */ jsx9("h3", { className: "cl-hero-title cl-suggest-title", children: head }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-x", "aria-label": "Close", onClick: keepMine, children: /* @__PURE__ */ jsx9(Icon2, { name: "close" }) })
         ] }),
-        card.edit != null ? /* @__PURE__ */ jsx7("textarea", { className: "cl-rule", "aria-label": "Edit the suggestion before you use it", rows: 3, value: card.edit, onChange: (e) => {
+        card.edit != null ? /* @__PURE__ */ jsx9("textarea", { className: "cl-rule", "aria-label": "Edit the suggestion before you use it", rows: 3, value: card.edit, onChange: (e) => {
           const v = e.target.value;
           setCard((c) => ({ ...c, edit: v }));
           tryOption(pick2, { ...card, edit: v });
-        } }) : /* @__PURE__ */ jsx7(Tiles, { options: card.options, pick: pick2, onPick: (i) => i < 0 ? keepMine() : pickOpt(i) }),
+        } }) : /* @__PURE__ */ jsx9(Tiles, { options: card.options, pick: pick2, onPick: (i) => i < 0 ? keepMine() : pickOpt(i) }),
         o && o.unsupported && o.unsupported.length ? (() => {
           const clean = (x) => String(x).replace(/^['"‘“]|['"’”]$/g, "");
           const asked = String(card.instruction || "").toLowerCase();
           const yours2 = o.unsupported.map(clean).filter((x) => asked.includes(x.toLowerCase())), added = o.unsupported.map(clean).filter((x) => !asked.includes(x.toLowerCase()));
-          return /* @__PURE__ */ jsxs7(Fragment2, { children: [
-            added.length ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-              /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-              /* @__PURE__ */ jsxs7("span", { children: [
+          return /* @__PURE__ */ jsxs9(Fragment3, { children: [
+            added.length ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+              /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+              /* @__PURE__ */ jsxs9("span", { children: [
                 card.options && card.options.length > 1 ? `${"ABCDE"[pick2]} adds` : "Adds",
                 " something your piece doesn't say: ",
                 added.map((x) => `“${x}”`).join(", ")
               ] })
             ] }) : null,
-            yours2.length ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-              /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-              /* @__PURE__ */ jsxs7("span", { children: [
+            yours2.length ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+              /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+              /* @__PURE__ */ jsxs9("span", { children: [
                 "From your request, not yet in your piece: ",
                 yours2.map((x) => `“${x}”`).join(", "),
                 ". Check before you use it."
@@ -6116,67 +7061,67 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             ] }) : null
           ] });
         })() : null,
-        blank ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsx7("span", { children: "Leaves a blank for your figure" })
+        blank ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsx9("span", { children: "Leaves a blank for your figure" })
         ] }) : null,
-        o && o.flag ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsx7("span", { children: o.flag })
+        o && o.flag ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsx9("span", { children: o.flag })
         ] }) : null,
-        card.folded ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-reason", children: "Each of these breaks one of Quick check's rules. Use one only if it still sounds like you." }),
-          !next ? /* @__PURE__ */ jsx7("ul", { className: "cl-list", children: card.options.map((x, i) => /* @__PURE__ */ jsxs7("li", { className: "cl-flag", children: [
+        card.folded ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-reason", children: "Each of these breaks one of Quick check's rules. Use one only if it still sounds like you." }),
+          !next ? /* @__PURE__ */ jsx9("ul", { className: "cl-list", children: card.options.map((x, i) => /* @__PURE__ */ jsxs9("li", { className: "cl-flag", children: [
             "ABCDE"[i],
             ". ",
             x.flag
           ] }, i)) }) : null
         ] }) : null,
-        card.changeOpen && o && card.edit == null && conn === "ok" ? /* @__PURE__ */ jsx7(ChangeIt, { why: card.why, onAsk: (req) => changeIt(next ? { start: card.at, end: card.at, original: "" } : card, o.text, req) }) : null,
-        card.back ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", style: { marginLeft: 0, paddingLeft: 0 }, onClick: () => {
+        card.changeOpen && o && card.edit == null && conn === "ok" ? /* @__PURE__ */ jsx9(ChangeIt, { why: card.why, onAsk: (req) => changeIt(next ? { start: card.at, end: card.at, original: "" } : card, o.text, req) }) : null,
+        card.back ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", style: { marginLeft: 0, paddingLeft: 0 }, onClick: () => {
           setPreview(null);
           setCard(card.back);
           if (card.back.choice >= 0) tryOption(card.back.choice, card.back);
         }, children: "Back to the last options" }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          pick2 >= 0 ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: useOption, children: "Use this" }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: keepMine, children: "Keep mine" })
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          pick2 >= 0 ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: useOption, children: "Use this" }) : null,
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: keepMine, children: "Keep mine" })
         ] }),
-        o && card.edit == null ? /* @__PURE__ */ jsxs7("div", { className: "cl-links", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard((c) => ({ ...c, edit: c.options[c.choice].text })), children: "Edit it myself" }),
-          !card.changeOpen && conn === "ok" ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard((c) => ({ ...c, changeOpen: true })), children: "Change it" }) : null
+        o && card.edit == null ? /* @__PURE__ */ jsxs9("div", { className: "cl-links", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard((c) => ({ ...c, edit: c.options[c.choice].text })), children: "Edit it myself" }),
+          !card.changeOpen && conn === "ok" ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard((c) => ({ ...c, changeOpen: true })), children: "Change it" }) : null
         ] }) : null,
-        /* @__PURE__ */ jsx7("p", { className: "cl-prov", title: card.model ? `Written by ${card.model}` : void 0, children: "Suggested by your model" })
+        /* @__PURE__ */ jsx9("p", { className: "cl-prov", title: card.model ? `Written by ${card.model}` : void 0, children: "Suggested by your model" })
       ] });
     }
-    if (card.type === "titles") return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+    if (card.type === "titles") return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
       meta(walk ? walk.who : "Title ideas", "", card.model),
-      /* @__PURE__ */ jsxs7("p", { className: "cl-reason", children: [
+      /* @__PURE__ */ jsxs9("p", { className: "cl-reason", children: [
         "Your title now: ",
-        /* @__PURE__ */ jsx7("span", { className: "cl-sample", children: title.trim() || "none yet" })
+        /* @__PURE__ */ jsx9("span", { className: "cl-sample", children: title.trim() || "none yet" })
       ] }),
-      /* @__PURE__ */ jsx7("div", { className: "cl-suggs", children: card.options.map((o, i) => /* @__PURE__ */ jsxs7("button", { className: "cl-sugg", "aria-pressed": card.choice === i, onClick: () => setCard((c) => ({ ...c, choice: i })), children: [
-        /* @__PURE__ */ jsx7("span", { children: o.text }),
-        o.how ? /* @__PURE__ */ jsx7("small", { children: o.how }) : null,
-        o.flag ? /* @__PURE__ */ jsxs7("small", { className: "cl-flag", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
+      /* @__PURE__ */ jsx9("div", { className: "cl-suggs", children: card.options.map((o, i) => /* @__PURE__ */ jsxs9("button", { className: "cl-sugg", "aria-pressed": card.choice === i, onClick: () => setCard((c) => ({ ...c, choice: i })), children: [
+        /* @__PURE__ */ jsx9("span", { children: o.text }),
+        o.how ? /* @__PURE__ */ jsx9("small", { children: o.how }) : null,
+        o.flag ? /* @__PURE__ */ jsxs9("small", { className: "cl-flag", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
           o.flag
         ] }) : null
       ] }, i)) }),
-      /* @__PURE__ */ jsxs7("div", { className: "cl-row", style: { marginTop: 12 }, children: [
-        card.choice >= 0 ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: useTitle, children: "Use this title" }) : null,
-        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
+      /* @__PURE__ */ jsxs9("div", { className: "cl-row", style: { marginTop: 12 }, children: [
+        card.choice >= 0 ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: useTitle, children: "Use this title" }) : null,
+        /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
       ] })
     ] });
-    if (card.type === "dictation") return /* @__PURE__ */ jsxs7("div", { className: "cl-note", role: "alertdialog", "aria-label": "Talk it through", children: [
+    if (card.type === "dictation") return /* @__PURE__ */ jsxs9("div", { className: "cl-note", role: "alertdialog", "aria-label": "Talk it through", children: [
       meta("Talk it through"),
-      /* @__PURE__ */ jsxs7("p", { className: "cl-say", children: [
+      /* @__PURE__ */ jsxs9("p", { className: "cl-say", children: [
         "Sent to ",
         card.label || "the speech-to-text set up in Hermes",
         " to type out. Choose Send to send this recording."
       ] }),
-      /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => {
+      /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+        /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => {
           sendOk.current = card.provider;
           if (card.pending) sendRecording(null, card.pending);
           else {
@@ -6184,51 +7129,51 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             record();
           }
         }, children: "Send" }),
-        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard(null), children: "Not now" })
+        /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard(null), children: "Not now" })
       ] })
     ] });
     if (card.type === "failed") {
       const t = card.retry && card.retry !== "reload" ? TARGETS.find((x) => x.id === card.retry) || (card.retry === "openings" ? TARGETS.find((x) => x.id === "openings") : null) : null;
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", role: "alert", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", role: "alert", children: [
         meta(card.title || "The Clearing"),
-        /* @__PURE__ */ jsxs7("p", { className: "cl-say", style: { display: "flex", gap: 8 }, children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsx7("span", { children: card.message })
+        /* @__PURE__ */ jsxs9("p", { className: "cl-say", style: { display: "flex", gap: 8 }, children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsx9("span", { children: card.message })
         ] }),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          card.code === "no_model" && /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: openSettings, children: "Open Settings" }),
-          /voice sample/.test(card.message || "") && /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => setSheet("guidance"), children: "Your guidance" }),
-          t && !/voice sample|nothing to learn|two to five/i.test(card.message || "") && /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": card.code === "no_model" ? "ghost" : "primary", onClick: () => runTarget(t), children: "Try again" }),
-          card.retry === "reload" && /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: load, children: "Try again" }),
-          card.back && /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": card.code === "no_model" ? "ghost" : "primary", onClick: () => suggest(card.back), children: "Try again" }),
-          card.back && /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => setCard(card.back), children: "Back to the word" }),
-          card.resume && /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": card.code === "no_model" ? "ghost" : "primary", onClick: () => setCard({ type: "walk" }), children: "Back to the notes" }),
-          card.code !== "no_model" && !t && !card.back && !card.resume && card.title !== "Talk it through" && /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: quickCheck, children: "Quick check instead" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard(null), children: "Done" })
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          card.code === "no_model" && /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: openSettings, children: "Open Settings" }),
+          /voice sample/.test(card.message || "") && /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => setSheet("guidance"), children: "Your guidance" }),
+          t && !/voice sample|nothing to learn|two to five/i.test(card.message || "") && /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": card.code === "no_model" ? "ghost" : "primary", onClick: () => runTarget(t), children: "Try again" }),
+          card.retry === "reload" && /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: load, children: "Try again" }),
+          card.back && /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": card.code === "no_model" ? "ghost" : "primary", onClick: () => suggest(card.back), children: "Try again" }),
+          card.back && /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => setCard(card.back), children: "Back to the word" }),
+          card.resume && /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": card.code === "no_model" ? "ghost" : "primary", onClick: () => setCard({ type: "walk" }), children: "Back to the notes" }),
+          card.code !== "no_model" && !t && !card.back && !card.resume && card.title !== "Talk it through" && /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: quickCheck, children: "Quick check instead" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard(null), children: "Done" })
         ] })
       ] });
     }
-    if (card.type === "clean") return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+    if (card.type === "clean") return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
       meta(walk ? walk.who : "The Clearing", "", walk && walk.model),
-      /* @__PURE__ */ jsx7("p", { className: "cl-say", children: walk && walk.summary || "Nothing here needs your attention." }),
-      walk && walk.setAside ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason", children: [
+      /* @__PURE__ */ jsx9("p", { className: "cl-say", children: walk && walk.summary || "Nothing here needs your attention." }),
+      walk && walk.setAside ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason", children: [
         plural3(walk.setAside, "note was", "notes were"),
         " set aside because you changed ",
         walk.setAside === 1 ? "that passage" : "those passages",
         "."
       ] }) : null,
-      /* @__PURE__ */ jsx7("div", { className: "cl-row", children: /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: finishWalk, children: walk && walk.back ? backLabel(walk.back) : "Done" }) })
+      /* @__PURE__ */ jsx9("div", { className: "cl-row", children: /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: finishWalk, children: walk && walk.back ? backLabel(walk.back) : "Done" }) })
     ] });
     if (card.type === "read" && walk) {
       const n = walk.ids.length;
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(walk.who, n ? plural3(n, "note", "notes") : "", walk.model),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: walk.summary }),
-        walk.general && walk.general.length ? /* @__PURE__ */ jsx7("ul", { className: "cl-list", children: walk.general.slice(0, 4).map((g, i) => /* @__PURE__ */ jsx7("li", { children: g.note }, i)) }) : null,
-        walk.question ? /* @__PURE__ */ jsx7("p", { className: "cl-say", children: /* @__PURE__ */ jsx7("strong", { style: { fontWeight: 600 }, children: walk.question }) }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          n ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: walkAgain, children: "Walk the notes" }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": n ? "link" : "primary", onClick: done, children: "Done" })
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: walk.summary }),
+        walk.general && walk.general.length ? /* @__PURE__ */ jsx9("ul", { className: "cl-list", children: walk.general.slice(0, 4).map((g, i) => /* @__PURE__ */ jsx9("li", { children: g.note }, i)) }) : null,
+        walk.question ? /* @__PURE__ */ jsx9("p", { className: "cl-say", children: /* @__PURE__ */ jsx9("strong", { style: { fontWeight: 600 }, children: walk.question }) }) : null,
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          n ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: walkAgain, children: "Walk the notes" }) : null,
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": n ? "link" : "primary", onClick: done, children: "Done" })
         ] })
       ] });
     }
@@ -6238,25 +7183,25 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       const showing = walk.showing === current.id && preview && preview.inline;
       const example = settings.suggestions && !current.changed && current.status !== "changed" ? current.try : "";
       const canShow = settings.suggestions && !walk.local && !current.lines && !current.judgment && !current.changed && current.status !== "changed" && conn === "ok" && piece && !piece.local;
-      if (current.kind === "change") return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      if (current.kind === "change") return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(walk.who, pos, walk.model),
-        /* @__PURE__ */ jsxs7("p", { className: "cl-quote", children: [
+        /* @__PURE__ */ jsxs9("p", { className: "cl-quote", children: [
           "“",
           current.quote,
           "”"
         ] }),
-        /* @__PURE__ */ jsx7("p", { className: "cl-proposed", children: current.replacement || "(cut)" }),
-        current.text ? /* @__PURE__ */ jsx7("p", { className: "cl-reason", children: current.text }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => {
+        /* @__PURE__ */ jsx9("p", { className: "cl-proposed", children: current.replacement || "(cut)" }),
+        current.text ? /* @__PURE__ */ jsx9("p", { className: "cl-reason", children: current.text }) : null,
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => {
             setStatus(current.id, "kept");
             step(1);
           }, children: "Keep" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
             setStatus(current.id, "skipped");
             step(1);
           }, children: "Skip" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard({ type: "apply" }), children: "Done" })
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard({ type: "apply" }), children: "Done" })
         ] })
       ] });
       const hero = !walk.local && !current.lines && !current.judgment && !current.sample && (!current.changed && current.status !== "changed" || walk.used === current.id);
@@ -6265,134 +7210,134 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
         const flags = (showing || used) && current.unsupported && current.unsupported.length;
         const blank = showing && /\[[^\]\n]{1,120}\]/.test(current.try || "");
         const headline = current.change || String(current.text || "").split(/(?<=[.?!])\s/)[0];
-        return /* @__PURE__ */ jsxs7("div", { className: "cl-note cl-hero", children: [
-          /* @__PURE__ */ jsxs7("div", { className: "cl-hero-head", children: [
-            current.n ? /* @__PURE__ */ jsx7("span", { className: "cl-hero-n", "aria-hidden": "true", children: current.n }) : null,
-            /* @__PURE__ */ jsx7("h3", { className: "cl-hero-title", children: headline }),
-            walk.ids.length > 1 ? /* @__PURE__ */ jsx7("span", { className: "cl-hero-pos", children: pos }) : null,
-            /* @__PURE__ */ jsx7("button", { className: "cl-x", "aria-label": "Close the notes", onClick: () => {
+        return /* @__PURE__ */ jsxs9("div", { className: "cl-note cl-hero", children: [
+          /* @__PURE__ */ jsxs9("div", { className: "cl-hero-head", children: [
+            current.n ? /* @__PURE__ */ jsx9("span", { className: "cl-hero-n", "aria-hidden": "true", children: current.n }) : null,
+            /* @__PURE__ */ jsx9("h3", { className: "cl-hero-title", children: headline }),
+            walk.ids.length > 1 ? /* @__PURE__ */ jsx9("span", { className: "cl-hero-pos", children: pos }) : null,
+            /* @__PURE__ */ jsx9("button", { className: "cl-x", "aria-label": "Close the notes", onClick: () => {
               backToMine();
               finishWalk();
-            }, children: /* @__PURE__ */ jsx7(Icon2, { name: "close" }) })
+            }, children: /* @__PURE__ */ jsx9(Icon2, { name: "close" }) })
           ] }),
-          used ? null : /* @__PURE__ */ jsx7("p", { className: "cl-hero-quote", children: current.quote }),
-          current.text && current.text !== headline && !used ? /* @__PURE__ */ jsx7("p", { className: "cl-say", children: current.text }) : null,
-          flags ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-            /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-            /* @__PURE__ */ jsxs7("span", { children: [
+          used ? null : /* @__PURE__ */ jsx9("p", { className: "cl-hero-quote", children: current.quote }),
+          current.text && current.text !== headline && !used ? /* @__PURE__ */ jsx9("p", { className: "cl-say", children: current.text }) : null,
+          flags ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+            /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+            /* @__PURE__ */ jsxs9("span", { children: [
               "Adds something your piece doesn't say: ",
               current.unsupported.map((x) => `“${String(x).replace(/^['"‘“]|['"’”]$/g, "")}”`).join(", ")
             ] })
           ] }) : null,
-          blank ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-            /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-            /* @__PURE__ */ jsx7("span", { children: "Leaves a blank for your figure" })
+          blank ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+            /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+            /* @__PURE__ */ jsx9("span", { children: "Leaves a blank for your figure" })
           ] }) : null,
-          showing && walk.changeOpen && canShow ? /* @__PURE__ */ jsx7(ChangeIt, { why: walk.why && walk.why.id === current.id ? walk.why.text : "", onAsk: (req) => {
+          showing && walk.changeOpen && canShow ? /* @__PURE__ */ jsx9(ChangeIt, { why: walk.why && walk.why.id === current.id ? walk.why.text : "", onAsk: (req) => {
             if (req === "why") {
               live.current.explainBack = { type: "walk" };
               live.current.whyFor = current.id;
             }
             changeIt({ start: current.start, end: current.end, original: current.quote }, current.try, req);
           } }) : null,
-          used ? /* @__PURE__ */ jsxs7("div", { className: "cl-used-row", children: [
-            /* @__PURE__ */ jsxs7("p", { className: "cl-say cl-usedline", children: [
-              /* @__PURE__ */ jsx7(Icon2, { name: "check" }),
-              /* @__PURE__ */ jsx7("span", { children: "Used." })
+          used ? /* @__PURE__ */ jsxs9("div", { className: "cl-used-row", children: [
+            /* @__PURE__ */ jsxs9("p", { className: "cl-say cl-usedline", children: [
+              /* @__PURE__ */ jsx9(Icon2, { name: "check" }),
+              /* @__PURE__ */ jsx9("span", { children: "Used." })
             ] }),
-            /* @__PURE__ */ jsxs7("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
-              /* @__PURE__ */ jsx7(Icon2, { name: "undo" }),
+            /* @__PURE__ */ jsxs9("button", { className: "cl-btn cl-undobtn", "data-v": "ghost", onClick: undo, children: [
+              /* @__PURE__ */ jsx9(Icon2, { name: "undo" }),
               "Undo"
             ] }),
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: nextChange, children: walk.index + 1 < walk.ids.length ? "Next change" : "Done" })
-          ] }) : showing ? /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => useShown(current), children: "Use this" }),
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Keep mine" }),
-            canShow && !walk.changeOpen ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => setWalk((w) => ({ ...w, changeOpen: true })), children: "Change it" }) : null
-          ] }) : /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-            canShow ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => showMeFor(current), children: "Show me" }) : null,
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: nextChange, children: walk.index + 1 < walk.ids.length ? "Next change" : "Done" })
+          ] }) : showing ? /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => useShown(current), children: "Use this" }),
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Keep mine" }),
+            canShow && !walk.changeOpen ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => setWalk((w) => ({ ...w, changeOpen: true })), children: "Change it" }) : null
+          ] }) : /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+            canShow ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => showMeFor(current), children: "Show me" }) : null,
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
               setStatus(current.id, "left");
               step(1);
             }, children: "Leave it" }),
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn cl-last", "data-v": "link", onClick: () => fixMyself(current), children: "Edit it myself" })
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn cl-last", "data-v": "link", onClick: () => fixMyself(current), children: "Edit it myself" })
           ] }),
-          /* @__PURE__ */ jsx7("p", { className: "cl-prov", title: walk.model ? `Written by ${walk.model}` : void 0, children: "Suggested by your model" })
+          /* @__PURE__ */ jsx9("p", { className: "cl-prov", title: walk.model ? `Written by ${walk.model}` : void 0, children: "Suggested by your model" })
         ] });
       }
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(walk.who, pos, walk.model),
-        walk.intro && walk.index === 0 && walk.summary ? /* @__PURE__ */ jsx7("p", { className: "cl-reason cl-intro", children: walk.summary }) : null,
-        current.changed || current.status === "changed" ? /* @__PURE__ */ jsx7("p", { className: "cl-say", children: "You changed this passage." }) : /* @__PURE__ */ jsxs7("p", { className: "cl-quote", children: [
+        walk.intro && walk.index === 0 && walk.summary ? /* @__PURE__ */ jsx9("p", { className: "cl-reason cl-intro", children: walk.summary }) : null,
+        current.changed || current.status === "changed" ? /* @__PURE__ */ jsx9("p", { className: "cl-say", children: "You changed this passage." }) : /* @__PURE__ */ jsxs9("p", { className: "cl-quote", children: [
           "“",
           current.quote,
           "”"
         ] }),
-        current.judgment ? /* @__PURE__ */ jsx7("p", { className: "cl-tag", "data-judgment": current.judgment, children: JUDGMENT[current.judgment] }) : null,
-        current.lines ? current.lines.map((l, i) => /* @__PURE__ */ jsxs7("p", { className: "cl-say", children: [
-          /* @__PURE__ */ jsxs7("strong", { style: { fontWeight: 600 }, children: [
+        current.judgment ? /* @__PURE__ */ jsx9("p", { className: "cl-tag", "data-judgment": current.judgment, children: JUDGMENT[current.judgment] }) : null,
+        current.lines ? current.lines.map((l, i) => /* @__PURE__ */ jsxs9("p", { className: "cl-say", children: [
+          /* @__PURE__ */ jsxs9("strong", { style: { fontWeight: 600 }, children: [
             l.name,
             "."
           ] }),
           " ",
           l.issue
-        ] }, i)) : /* @__PURE__ */ jsx7("p", { className: "cl-say", children: current.text }),
-        current.sample ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason", children: [
+        ] }, i)) : /* @__PURE__ */ jsx9("p", { className: "cl-say", children: current.text }),
+        current.sample ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason", children: [
           "From “",
           current.sampleTitle,
           "”: ",
-          /* @__PURE__ */ jsxs7("span", { className: "cl-sample", children: [
+          /* @__PURE__ */ jsxs9("span", { className: "cl-sample", children: [
             "“",
             current.sample,
             "”"
           ] })
         ] }) : null,
-        showing ? /* @__PURE__ */ jsx7("p", { className: "cl-reason", children: "Suggested by your model, shown in your page. It goes in only if you use it." }) : example ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: "Try" }),
-          /* @__PURE__ */ jsx7("p", { className: "cl-proposed cl-try", children: current.try })
+        showing ? /* @__PURE__ */ jsx9("p", { className: "cl-reason", children: "Suggested by your model, shown in your page. It goes in only if you use it." }) : example ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: "Try" }),
+          /* @__PURE__ */ jsx9("p", { className: "cl-proposed cl-try", children: current.try })
         ] }) : null,
-        (showing || example) && current.flag ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsx7("span", { children: current.flag })
+        (showing || example) && current.flag ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsx9("span", { children: current.flag })
         ] }) : null,
-        (showing || example) && canShow ? /* @__PURE__ */ jsx7(ChangeIt, { why: walk.why && walk.why.id === current.id ? walk.why.text : "", onAsk: (req) => {
+        (showing || example) && canShow ? /* @__PURE__ */ jsx9(ChangeIt, { why: walk.why && walk.why.id === current.id ? walk.why.text : "", onAsk: (req) => {
           if (req === "why") {
             live.current.explainBack = { type: "walk" };
             live.current.whyFor = current.id;
           }
           changeIt({ start: current.start, end: current.end, original: current.quote }, current.try, req);
         } }) : null,
-        (showing || example) && current.unsupported && current.unsupported.length ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsxs7("span", { children: [
+        (showing || example) && current.unsupported && current.unsupported.length ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsxs9("span", { children: [
             "Not in your piece: ",
             current.unsupported.join(", "),
             ". Check before you use it."
           ] })
         ] }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          showing ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => useShown(current), children: "Use this" }),
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Back to mine" })
-          ] }) : example && canShow ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => showMeFor(current), children: "Show me" }),
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          showing ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => useShown(current), children: "Use this" }),
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: backToMine, children: "Back to mine" })
+          ] }) : example && canShow ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => showMeFor(current), children: "Show me" }),
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
               setStatus(current.id, "left");
               step(1);
             }, children: "Leave it" })
-          ] }) : /* @__PURE__ */ jsxs7(Fragment2, { children: [
-            current.changed ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => step(1), children: "Next note" }) : /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => fixMyself(current), children: "Edit it myself" }),
-            canShow ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => showMeFor(current), children: "Show me" }) : null,
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
+          ] }) : /* @__PURE__ */ jsxs9(Fragment3, { children: [
+            current.changed ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => step(1), children: "Next note" }) : /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => fixMyself(current), children: "Edit it myself" }),
+            canShow ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => showMeFor(current), children: "Show me" }) : null,
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
               setStatus(current.id, "left");
               step(1);
             }, children: "Leave it" })
           ] }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => {
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => {
             backToMine();
             finishWalk();
           }, children: walk.back ? backLabel(walk.back) : "Done" }),
-          !showing && example && canShow ? /* @__PURE__ */ jsx7("button", { className: "cl-btn cl-last", "data-v": "link", onClick: () => fixMyself(current), children: "Edit it myself" }) : null
+          !showing && example && canShow ? /* @__PURE__ */ jsx9("button", { className: "cl-btn cl-last", "data-v": "link", onClick: () => fixMyself(current), children: "Edit it myself" }) : null
         ] })
       ] });
     }
@@ -6400,22 +7345,22 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       setTimeout(() => step(1), 0);
       return null;
     }
-    if (card.type === "end" && walk) return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+    if (card.type === "end" && walk) return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
       meta(walk.who, "", walk.model),
-      /* @__PURE__ */ jsx7("p", { className: "cl-say", children: walk.back ? "That's every note here." : "That's every note from this pass." }),
-      /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: finishWalk, children: walk.back ? backLabel(walk.back) : "Done" }),
-        walk.summary && !walk.back ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => setCard({ type: "read" }), children: "Read the summary" }) : null
+      /* @__PURE__ */ jsx9("p", { className: "cl-say", children: walk.back ? "That's every note here." : "That's every note from this pass." }),
+      /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+        /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: finishWalk, children: walk.back ? backLabel(walk.back) : "Done" }),
+        walk.summary && !walk.back ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => setCard({ type: "read" }), children: "Read the summary" }) : null
       ] })
     ] });
     if (card.type === "apply" && walk) {
       const kept2 = marks.filter((m) => m.kind === "change" && m.status === "kept").length;
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(walk.who, "", walk.model),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: kept2 ? `You kept ${plural3(kept2, "change", "changes")}. Apply ${kept2 === 1 ? "it" : "them"} to the page?` : "You kept none of the changes. The page stays as it is." }),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          kept2 ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: applyKept, children: "Apply" }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": kept2 ? "ghost" : "primary", onClick: done, children: kept2 ? "Discard" : "Done" })
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: kept2 ? `You kept ${plural3(kept2, "change", "changes")}. Apply ${kept2 === 1 ? "it" : "them"} to the page?` : "You kept none of the changes. The page stays as it is." }),
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          kept2 ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: applyKept, children: "Apply" }) : null,
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": kept2 ? "ghost" : "primary", onClick: done, children: kept2 ? "Discard" : "Done" })
         ] })
       ] });
     }
@@ -6423,10 +7368,10 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       const cut = card.cuts.filter((x) => !x.kept);
       const after = wordCount(applyCuts(body, card.cuts).body);
       const f = card.cuts.find((x) => x.id === card.focus);
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(walk ? walk.who : "Try a shorter draft", plural3(card.cuts.length, "cut", "cuts"), walk && walk.model),
-        walk && walk.summary ? /* @__PURE__ */ jsx7("p", { className: "cl-say", children: walk.summary }) : null,
-        /* @__PURE__ */ jsxs7("p", { className: "cl-reason", children: [
+        walk && walk.summary ? /* @__PURE__ */ jsx9("p", { className: "cl-say", children: walk.summary }) : null,
+        /* @__PURE__ */ jsxs9("p", { className: "cl-reason", children: [
           plural3(wordCount(body), "word", "words"),
           " now, ",
           plural3(after, "word", "words"),
@@ -6434,13 +7379,13 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
           cut.length === card.cuts.length ? "every cut" : plural3(cut.length, "cut", "cuts"),
           ". Click a struck passage to keep it."
         ] }),
-        f ? /* @__PURE__ */ jsxs7("p", { className: "cl-proposed", children: [
+        f ? /* @__PURE__ */ jsxs9("p", { className: "cl-proposed", children: [
           f.kept ? "Kept. " : "",
           f.text
         ] }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          cut.length ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: acceptCuts, children: cut.length === card.cuts.length ? "Accept the cuts" : `Accept ${plural3(cut.length, "cut", "cuts")}` }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": cut.length ? "ghost" : "primary", onClick: done, children: "Keep everything" })
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          cut.length ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: acceptCuts, children: cut.length === card.cuts.length ? "Accept the cuts" : `Accept ${plural3(cut.length, "cut", "cuts")}` }) : null,
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": cut.length ? "ghost" : "primary", onClick: done, children: "Keep everything" })
         ] })
       ] });
     }
@@ -6449,32 +7394,32 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       const pick2 = card.choice;
       const ending = card.kind === "endings";
       const o = pick2 >= 0 ? card.options[pick2] : null;
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(walk ? walk.who : ending ? "Propose endings" : "Propose openings", "", card.model),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-choices", role: "group", "aria-label": ending ? "Endings" : "Openings", children: [
-          card.options.map((x, i) => /* @__PURE__ */ jsx7("button", { className: "cl-choice", "aria-pressed": pick2 === i, onClick: () => choose(i), children: letters2[i] }, i)),
-          /* @__PURE__ */ jsx7("button", { className: "cl-choice", "aria-pressed": pick2 < 0, onClick: () => choose(-1), children: "Yours" })
+        /* @__PURE__ */ jsxs9("div", { className: "cl-choices", role: "group", "aria-label": ending ? "Endings" : "Openings", children: [
+          card.options.map((x, i) => /* @__PURE__ */ jsx9("button", { className: "cl-choice", "aria-pressed": pick2 === i, onClick: () => choose(i), children: letters2[i] }, i)),
+          /* @__PURE__ */ jsx9("button", { className: "cl-choice", "aria-pressed": pick2 < 0, onClick: () => choose(-1), children: "Yours" })
         ] }),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: o ? o.how : ending ? "Your ending, as you wrote it. Choose A, B or C to try one in the page." : "Your opening, as you wrote it. Choose A, B or C to try one in the page." }),
-        o && o.unsupported && o.unsupported.length ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsxs7("span", { children: [
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: o ? o.how : ending ? "Your ending, as you wrote it. Choose A, B or C to try one in the page." : "Your opening, as you wrote it. Choose A, B or C to try one in the page." }),
+        o && o.unsupported && o.unsupported.length ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsxs9("span", { children: [
             "Not in your piece: ",
             o.unsupported.join(", "),
             ". Check before you keep it."
           ] })
         ] }) : null,
-        o && o.flag ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsx7("span", { children: o.flag })
+        o && o.flag ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsx9("span", { children: o.flag })
         ] }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          pick2 >= 0 ? /* @__PURE__ */ jsxs7("button", { className: "cl-btn", "data-v": "primary", onClick: keepOpening, children: [
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          pick2 >= 0 ? /* @__PURE__ */ jsxs9("button", { className: "cl-btn", "data-v": "primary", onClick: keepOpening, children: [
             "Keep ",
             letters2[pick2]
           ] }) : null,
-          pick2 >= 0 ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => choose(-1), children: "Go back to mine" }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
+          pick2 >= 0 ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => choose(-1), children: "Go back to mine" }) : null,
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
         ] })
       ] });
     }
@@ -6482,20 +7427,20 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       const letters2 = ["A", "B", "C"], pick2 = card.choice, o = pick2 >= 0 ? card.options[pick2] : null;
       const draft = card.kind === "draft";
       const yours2 = draft ? "Your notes, as you wrote them. Choose A, B or C to try a draft in their place." : card.insert ? "Your piece has no sentence that does this yet. Choose A, B or C to try one after your first paragraph." : "Your sentence, as you wrote it. Choose A, B or C to try one in its place.";
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(walk ? walk.who : card.title, "", card.model),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-choices", role: "group", "aria-label": draft ? "Drafts" : "Options", children: [
-          card.options.map((x, i) => /* @__PURE__ */ jsx7("button", { className: "cl-choice", "aria-pressed": pick2 === i, onClick: () => chooseFlip(i), children: letters2[i] }, i)),
-          /* @__PURE__ */ jsx7("button", { className: "cl-choice", "aria-pressed": pick2 < 0, onClick: () => chooseFlip(-1), children: "Yours" })
+        /* @__PURE__ */ jsxs9("div", { className: "cl-choices", role: "group", "aria-label": draft ? "Drafts" : "Options", children: [
+          card.options.map((x, i) => /* @__PURE__ */ jsx9("button", { className: "cl-choice", "aria-pressed": pick2 === i, onClick: () => chooseFlip(i), children: letters2[i] }, i)),
+          /* @__PURE__ */ jsx9("button", { className: "cl-choice", "aria-pressed": pick2 < 0, onClick: () => chooseFlip(-1), children: "Yours" })
         ] }),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: o ? o.how : yours2 }),
-        o && o.gaps && o.gaps.length ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-reason", style: { marginBottom: 6 }, children: "Your notes don't give:" }),
-          /* @__PURE__ */ jsx7("ul", { className: "cl-list", children: o.gaps.map((g, i) => /* @__PURE__ */ jsx7("li", { children: g }, i)) })
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: o ? o.how : yours2 }),
+        o && o.gaps && o.gaps.length ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-reason", style: { marginBottom: 6 }, children: "Your notes don't give:" }),
+          /* @__PURE__ */ jsx9("ul", { className: "cl-list", children: o.gaps.map((g, i) => /* @__PURE__ */ jsx9("li", { children: g }, i)) })
         ] }) : null,
-        o && o.unsupported && o.unsupported.length ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsxs7("span", { children: [
+        o && o.unsupported && o.unsupported.length ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsxs9("span", { children: [
             "Not in your ",
             draft ? "notes" : "piece",
             ": ",
@@ -6503,139 +7448,139 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             ". Check before you keep it."
           ] })
         ] }) : null,
-        o && o.flag ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsx7("span", { children: o.flag })
+        o && o.flag ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsx9("span", { children: o.flag })
         ] }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          o ? /* @__PURE__ */ jsxs7("button", { className: "cl-btn", "data-v": "primary", onClick: keepFlip, children: [
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          o ? /* @__PURE__ */ jsxs9("button", { className: "cl-btn", "data-v": "primary", onClick: keepFlip, children: [
             "Keep ",
             letters2[pick2]
           ] }) : null,
-          o ? /* @__PURE__ */ jsxs7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => chooseFlip(-1), children: [
+          o ? /* @__PURE__ */ jsxs9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => chooseFlip(-1), children: [
             "Go back to ",
             draft ? "my notes" : "mine"
           ] }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
         ] })
       ] });
     }
     if (card.type === "panel") {
       const r = card.panel;
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(card.who, plural3(r.reviewers.filter((x) => x.status === "done").length, "review", "reviews"), card.model),
-        /* @__PURE__ */ jsx7("div", { className: "cl-revs", children: r.reviewers.map((x) => /* @__PURE__ */ jsxs7("div", { className: "cl-rev", children: [
-          /* @__PURE__ */ jsx7("b", { children: x.name }),
-          x.status === "done" ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-            /* @__PURE__ */ jsx7("p", { children: x.summary || "No summary." }),
-            /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: !x.findings.length, onClick: () => walkPanel(card, x.id), children: x.findings.length ? `Walk ${plural3(x.findings.length, "note", "notes")}` : "No notes" })
-          ] }) : /* @__PURE__ */ jsxs7("p", { className: "cl-warn", children: [
-            /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-            /* @__PURE__ */ jsx7("span", { children: x.message })
+        /* @__PURE__ */ jsx9("div", { className: "cl-revs", children: r.reviewers.map((x) => /* @__PURE__ */ jsxs9("div", { className: "cl-rev", children: [
+          /* @__PURE__ */ jsx9("b", { children: x.name }),
+          x.status === "done" ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+            /* @__PURE__ */ jsx9("p", { children: x.summary || "No summary." }),
+            /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", disabled: !x.findings.length, onClick: () => walkPanel(card, x.id), children: x.findings.length ? `Walk ${plural3(x.findings.length, "note", "notes")}` : "No notes" })
+          ] }) : /* @__PURE__ */ jsxs9("p", { className: "cl-warn", children: [
+            /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+            /* @__PURE__ */ jsx9("span", { children: x.message })
           ] })
         ] }, x.id)) }),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: r.agreements.length ? `${plural3(r.agreements.length, "passage", "passages")} drew notes from more than one reviewer.` : "No passage drew notes from more than one reviewer." }),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          r.agreements.length ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => walkPanel(card, "agree"), children: "Where they agree" }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => runTarget(TARGETS.find((x) => x.id === "method:debate")), children: "Let them argue it" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: r.agreements.length ? `${plural3(r.agreements.length, "passage", "passages")} drew notes from more than one reviewer.` : "No passage drew notes from more than one reviewer." }),
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          r.agreements.length ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => walkPanel(card, "agree"), children: "Where they agree" }) : null,
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => runTarget(TARGETS.find((x) => x.id === "method:debate")), children: "Let them argue it" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
         ] })
       ] });
     }
     if (card.type === "debate") {
       const r = card.debate, at = card.at, [a, b] = r.sides;
-      const side = (s) => /* @__PURE__ */ jsxs7(Fragment2, { children: [
-        /* @__PURE__ */ jsxs7("p", { className: "cl-label2", children: [
+      const side = (s) => /* @__PURE__ */ jsxs9(Fragment3, { children: [
+        /* @__PURE__ */ jsxs9("p", { className: "cl-label2", children: [
           s.side === "A" ? "Side A" : "Side B",
           ": ",
           s.name
         ] }),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: s.argument }),
-        s.concedes ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason", children: [
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: s.argument }),
+        s.concedes ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason", children: [
           "Grants: ",
           s.concedes
         ] }) : null
       ] });
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(card.who, `${at + 1} of 4`, card.model),
-        at === 0 ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-say", children: /* @__PURE__ */ jsx7("strong", { style: { fontWeight: 600 }, children: r.question }) }),
-          r.sides.map((s) => /* @__PURE__ */ jsxs7("p", { className: "cl-proposed", children: [
-            /* @__PURE__ */ jsxs7("b", { children: [
+        at === 0 ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-say", children: /* @__PURE__ */ jsx9("strong", { style: { fontWeight: 600 }, children: r.question }) }),
+          r.sides.map((s) => /* @__PURE__ */ jsxs9("p", { className: "cl-proposed", children: [
+            /* @__PURE__ */ jsxs9("b", { children: [
               s.name,
               "."
             ] }),
             " ",
             s.position
           ] }, s.side))
-        ] }) : at === 1 ? side(a) : at === 2 ? side(b) : /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: "What moved" }),
-          /* @__PURE__ */ jsx7("p", { className: "cl-say", children: r.close.moved || "Nothing moved." }),
-          /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: "Still open" }),
-          /* @__PURE__ */ jsx7("p", { className: "cl-say", children: r.close.unresolved || "Nothing." }),
-          /* @__PURE__ */ jsx7("p", { className: "cl-say", children: /* @__PURE__ */ jsx7("strong", { style: { fontWeight: 600 }, children: r.close.decision }) })
+        ] }) : at === 1 ? side(a) : at === 2 ? side(b) : /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: "What moved" }),
+          /* @__PURE__ */ jsx9("p", { className: "cl-say", children: r.close.moved || "Nothing moved." }),
+          /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: "Still open" }),
+          /* @__PURE__ */ jsx9("p", { className: "cl-say", children: r.close.unresolved || "Nothing." }),
+          /* @__PURE__ */ jsx9("p", { className: "cl-say", children: /* @__PURE__ */ jsx9("strong", { style: { fontWeight: 600 }, children: r.close.decision }) })
         ] }),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          at < 3 ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => debateStep(at + 1), children: at === 0 ? `Hear ${a.name}` : at === 1 ? `Hear ${b.name}` : "Where it stands" }) : null,
-          at > 0 ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => debateStep(at - 1), children: "Back" }) : null,
-          at === 3 && r.panel ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          at < 3 ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => debateStep(at + 1), children: at === 0 ? `Hear ${a.name}` : at === 1 ? `Hear ${b.name}` : "Where it stands" }) : null,
+          at > 0 ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => debateStep(at - 1), children: "Back" }) : null,
+          at === 3 && r.panel ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
             setMarks((ms) => ms.filter((m) => m.kind === "kept"));
             setCard({ type: "panel", panel: r.panel, title: "Get several editorial perspectives", model: card.model, who: card.who.replace(card.title, "Get several editorial perspectives"), sent: card.sent });
           }, children: "See the reviews" }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: done, children: "Done" })
         ] })
       ] });
     }
     if (card.type === "proposals") {
       const it = card.items[card.at], lessons = card.kind === "lessons";
-      if (!it) return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      if (!it) return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(walk ? walk.who : "Your guidance", "", card.model),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: card.kept ? `You kept ${plural3(card.kept, "rule", "rules")}. The editor reads ${card.kept === 1 ? "it" : "them"} on every pass; change ${card.kept === 1 ? "it" : "them"} in Your guidance.` : "You kept none of them. Your guidance is unchanged." }),
-        card.gaps.length ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: "What your samples can't show yet" }),
-          /* @__PURE__ */ jsx7("ul", { className: "cl-list", children: card.gaps.map((g, i) => /* @__PURE__ */ jsx7("li", { children: g }, i)) })
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: card.kept ? `You kept ${plural3(card.kept, "rule", "rules")}. The editor reads ${card.kept === 1 ? "it" : "them"} on every pass; change ${card.kept === 1 ? "it" : "them"} in Your guidance.` : "You kept none of them. Your guidance is unchanged." }),
+        card.gaps.length ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: "What your samples can't show yet" }),
+          /* @__PURE__ */ jsx9("ul", { className: "cl-list", children: card.gaps.map((g, i) => /* @__PURE__ */ jsx9("li", { children: g }, i)) })
         ] }) : null,
-        card.questions.length ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: "Questions worth answering" }),
-          /* @__PURE__ */ jsx7("ul", { className: "cl-list", children: card.questions.map((g, i) => /* @__PURE__ */ jsx7("li", { children: g }, i)) })
+        card.questions.length ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: "Questions worth answering" }),
+          /* @__PURE__ */ jsx9("ul", { className: "cl-list", children: card.questions.map((g, i) => /* @__PURE__ */ jsx9("li", { children: g }, i)) })
         ] }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: done, children: "Done" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: done, children: "Done" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => {
             done();
             setSheet("guidance");
           }, children: "Your guidance" })
         ] })
       ] });
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(walk ? walk.who : "Your guidance", `${card.at + 1} of ${card.items.length}`, card.model),
-        card.at === 0 && card.summary ? /* @__PURE__ */ jsx7("p", { className: "cl-say", children: card.summary }) : null,
-        /* @__PURE__ */ jsxs7("p", { className: "cl-tag", children: [
+        card.at === 0 && card.summary ? /* @__PURE__ */ jsx9("p", { className: "cl-say", children: card.summary }) : null,
+        /* @__PURE__ */ jsxs9("p", { className: "cl-tag", children: [
           SECTION_LABEL[it.section] || "Style",
           lessons ? it.scope === "piece" ? " · Looks like a choice for this piece only" : " · Looks lasting" : ""
         ] }),
-        /* @__PURE__ */ jsx7("textarea", { className: "cl-rule", "aria-label": "The rule, as it will be kept", rows: 2, value: it.draft, onChange: (e) => {
+        /* @__PURE__ */ jsx9("textarea", { className: "cl-rule", "aria-label": "The rule, as it will be kept", rows: 2, value: it.draft, onChange: (e) => {
           const v = e.target.value;
           setCard((c) => ({ ...c, items: c.items.map((x, i) => i === c.at ? { ...x, draft: v } : x) }));
         } }),
-        /* @__PURE__ */ jsxs7("p", { className: "cl-reason", style: it.why ? { marginBottom: 6 } : void 0, children: [
+        /* @__PURE__ */ jsxs9("p", { className: "cl-reason", style: it.why ? { marginBottom: 6 } : void 0, children: [
           lessons ? "From your words" : `From “${it.sample_title}”`,
           ": ",
-          /* @__PURE__ */ jsxs7("span", { className: "cl-sample", children: [
+          /* @__PURE__ */ jsxs9("span", { className: "cl-sample", children: [
             "“",
             it.evidence,
             "”"
           ] })
         ] }),
-        it.why ? /* @__PURE__ */ jsx7("p", { className: "cl-reason", children: it.why }) : null,
-        card.error ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason cl-warn", children: [
-          /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-          /* @__PURE__ */ jsx7("span", { children: card.error })
+        it.why ? /* @__PURE__ */ jsx9("p", { className: "cl-reason", children: it.why }) : null,
+        card.error ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason cl-warn", children: [
+          /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+          /* @__PURE__ */ jsx9("span", { children: card.error })
         ] }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": lessons && it.scope === "piece" ? "ghost" : "primary", disabled: !it.draft.trim(), onClick: keepProposal, children: "Keep this rule" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": lessons && it.scope === "piece" ? "primary" : "ghost", onClick: () => nextProposal("skipped"), children: "Skip" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard((c) => ({ ...c, at: c.items.length })), children: "Done" })
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": lessons && it.scope === "piece" ? "ghost" : "primary", disabled: !it.draft.trim(), onClick: keepProposal, children: "Keep this rule" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": lessons && it.scope === "piece" ? "primary" : "ghost", onClick: () => nextProposal("skipped"), children: "Skip" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard((c) => ({ ...c, at: c.items.length })), children: "Done" })
         ] })
       ] });
     }
@@ -6643,17 +7588,17 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       const others = pieces.filter((x) => piece && x.id !== piece.id);
       const n = card.picked.length;
       const pick2 = (id) => setCard((c) => ({ ...c, picked: c.picked.includes(id) ? c.picked.filter((x) => x !== id) : c.picked.length < 4 ? [...c.picked, id] : c.picked }));
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
         meta(card.target.title),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: "Read this piece together with which others? Choose one to four." }),
-        others.length ? /* @__PURE__ */ jsx7("div", { className: "cl-picks", role: "group", "aria-label": "Pieces to read together", children: others.map((x) => /* @__PURE__ */ jsxs7("label", { className: "cl-pick", children: [
-          /* @__PURE__ */ jsx7("input", { type: "checkbox", checked: card.picked.includes(x.id), disabled: !card.picked.includes(x.id) && n >= 4, onChange: () => pick2(x.id) }),
-          /* @__PURE__ */ jsx7("span", { className: "cl-name", children: x.title || "Untitled" }),
-          /* @__PURE__ */ jsx7("small", { children: plural3(x.words, "word", "words") })
-        ] }, x.id)) }) : /* @__PURE__ */ jsx7("p", { className: "cl-say", children: "You have no other pieces yet. Open a file or start a new piece, then come back." }),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", disabled: !n, onClick: () => runTarget(card.target, { pieces: card.picked }), children: n ? `Read ${n + 1} pieces together` : "Read them together" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard(null), children: "Cancel" })
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: "Read this piece together with which others? Choose one to four." }),
+        others.length ? /* @__PURE__ */ jsx9("div", { className: "cl-picks", role: "group", "aria-label": "Pieces to read together", children: others.map((x) => /* @__PURE__ */ jsxs9("label", { className: "cl-pick", children: [
+          /* @__PURE__ */ jsx9("input", { type: "checkbox", checked: card.picked.includes(x.id), disabled: !card.picked.includes(x.id) && n >= 4, onChange: () => pick2(x.id) }),
+          /* @__PURE__ */ jsx9("span", { className: "cl-name", children: x.title || "Untitled" }),
+          /* @__PURE__ */ jsx9("small", { children: plural3(x.words, "word", "words") })
+        ] }, x.id)) }) : /* @__PURE__ */ jsx9("p", { className: "cl-say", children: "You have no other pieces yet. Open a file or start a new piece, then come back." }),
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", disabled: !n, onClick: () => runTarget(card.target, { pieces: card.picked }), children: n ? `Read ${n + 1} pieces together` : "Read them together" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => setCard(null), children: "Cancel" })
         ] })
       ] });
     }
@@ -6661,15 +7606,15 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
       const r = card.across, here = walk && walk.back === card ? walk.ids.length : 0;
       const away2 = r.notes.filter((n) => !n.here);
       const cut = r.coverage.filter((c) => c.sent < c.total);
-      return /* @__PURE__ */ jsxs7("div", { className: "cl-note", "data-long": "", children: [
+      return /* @__PURE__ */ jsxs9("div", { className: "cl-note", "data-long": "", children: [
         meta(card.who, plural3(r.coverage.length, "piece", "pieces"), card.model),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: /* @__PURE__ */ jsx7("strong", { style: { fontWeight: 600 }, children: r.possibility }) }),
-        /* @__PURE__ */ jsx7("p", { className: "cl-say", children: r.summary }),
-        /* @__PURE__ */ jsx7("p", { className: "cl-reason", children: cut.length ? `Read ${cut.map((c) => `the first ${Math.round(100 * c.sent / c.total)}% of “${c.title}”`).join(" and ")} and all of the rest.` : `Read all of ${plural3(r.coverage.length, "piece", "pieces")}.` }),
-        away2.length ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: "In your other pieces" }),
-          /* @__PURE__ */ jsx7("ul", { className: "cl-list", children: away2.map((n, i) => /* @__PURE__ */ jsxs7("li", { children: [
-            /* @__PURE__ */ jsxs7("span", { className: "cl-sample", children: [
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: /* @__PURE__ */ jsx9("strong", { style: { fontWeight: 600 }, children: r.possibility }) }),
+        /* @__PURE__ */ jsx9("p", { className: "cl-say", children: r.summary }),
+        /* @__PURE__ */ jsx9("p", { className: "cl-reason", children: cut.length ? `Read ${cut.map((c) => `the first ${Math.round(100 * c.sent / c.total)}% of “${c.title}”`).join(" and ")} and all of the rest.` : `Read all of ${plural3(r.coverage.length, "piece", "pieces")}.` }),
+        away2.length ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: "In your other pieces" }),
+          /* @__PURE__ */ jsx9("ul", { className: "cl-list", children: away2.map((n, i) => /* @__PURE__ */ jsxs9("li", { children: [
+            /* @__PURE__ */ jsxs9("span", { className: "cl-sample", children: [
               "“",
               n.quote,
               "”"
@@ -6680,21 +7625,21 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
             n.note
           ] }, i)) })
         ] }) : null,
-        r.gaps.length ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: "Gaps" }),
-          /* @__PURE__ */ jsx7("ul", { className: "cl-list", children: r.gaps.map((g, i) => /* @__PURE__ */ jsx7("li", { children: g }, i)) })
+        r.gaps.length ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: "Gaps" }),
+          /* @__PURE__ */ jsx9("ul", { className: "cl-list", children: r.gaps.map((g, i) => /* @__PURE__ */ jsx9("li", { children: g }, i)) })
         ] }) : null,
-        r.decisions.length ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: "Yours to decide" }),
-          /* @__PURE__ */ jsx7("ul", { className: "cl-list", children: r.decisions.map((g, i) => /* @__PURE__ */ jsx7("li", { children: g }, i)) })
+        r.decisions.length ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: "Yours to decide" }),
+          /* @__PURE__ */ jsx9("ul", { className: "cl-list", children: r.decisions.map((g, i) => /* @__PURE__ */ jsx9("li", { children: g }, i)) })
         ] }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          here ? /* @__PURE__ */ jsxs7("button", { className: "cl-btn", "data-v": "primary", onClick: walkAgain, children: [
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          here ? /* @__PURE__ */ jsxs9("button", { className: "cl-btn", "data-v": "primary", onClick: walkAgain, children: [
             "Walk ",
             plural3(here, "note", "notes"),
             " here"
           ] }) : null,
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": here ? "link" : "primary", onClick: done, children: "Done" })
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": here ? "link" : "primary", onClick: done, children: "Done" })
         ] })
       ] });
     }
@@ -6705,8 +7650,8 @@ ${o.text}` : o.text, () => addSpan(from, from + o.text.length, c.kind === "draft
   }
   function openSettings() {
     try {
-      const list = api && typeof api.listActions === "function" ? api.listActions() : [];
-      const hit = (list || []).find((a) => /settings/i.test(a.id) && /model/i.test(`${a.id} ${a.label}`)) || (list || []).find((a) => /settings/i.test(a.id));
+      const list2 = api && typeof api.listActions === "function" ? api.listActions() : [];
+      const hit = (list2 || []).find((a) => /settings/i.test(a.id) && /model/i.test(`${a.id} ${a.label}`)) || (list2 || []).find((a) => /settings/i.test(a.id));
       if (hit && api.runAction) {
         api.runAction(hit.id);
         return;
@@ -6728,78 +7673,78 @@ function WordCard({ card, canSuggest, onSuggest, onTry, onDone, onToggle, onDict
   const shown2 = card.all ? groups.slice(0, 12) : groups.slice(0, card.suggestions ? 2 : 3);
   const what = card.phrase ? "passage" : "word";
   let body;
-  if (card.moved) body = /* @__PURE__ */ jsxs7("p", { className: "cl-say", children: [
+  if (card.moved) body = /* @__PURE__ */ jsxs9("p", { className: "cl-say", children: [
     "This ",
     what,
     " changed. Select it again to look for other wording."
   ] });
-  else if (card.loading) body = /* @__PURE__ */ jsxs7("p", { className: "cl-working", children: [
-    /* @__PURE__ */ jsxs7("span", { className: "cl-dots", "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsx7("i", {}),
-      /* @__PURE__ */ jsx7("i", {}),
-      /* @__PURE__ */ jsx7("i", {})
+  else if (card.loading) body = /* @__PURE__ */ jsxs9("p", { className: "cl-working", children: [
+    /* @__PURE__ */ jsxs9("span", { className: "cl-dots", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsx9("i", {}),
+      /* @__PURE__ */ jsx9("i", {}),
+      /* @__PURE__ */ jsx9("i", {})
     ] }),
     "Looking it up"
   ] });
-  else if (card.offline) body = /* @__PURE__ */ jsx7("p", { className: "cl-say", children: "Other words needs The Clearing turned on. Turn it on in Settings, Plugins." });
+  else if (card.offline) body = /* @__PURE__ */ jsx9("p", { className: "cl-say", children: "Other words needs The Clearing turned on. Turn it on in Settings, Plugins." });
   else if (card.phrase || card.suggestions) body = null;
-  else if (!groups.length) body = /* @__PURE__ */ jsxs7("p", { className: "cl-say", children: [
+  else if (!groups.length) body = /* @__PURE__ */ jsxs9("p", { className: "cl-say", children: [
     "No dictionary entry for “",
     card.original,
     "”."
   ] });
-  else body = /* @__PURE__ */ jsxs7("div", { className: "cl-senses", children: [
-    shown2.map((g, i) => /* @__PURE__ */ jsxs7("div", { className: "cl-sense", children: [
-      /* @__PURE__ */ jsxs7("p", { className: "cl-gloss", children: [
-        /* @__PURE__ */ jsx7("b", { children: POS_LABEL[g.pos] }),
+  else body = /* @__PURE__ */ jsxs9("div", { className: "cl-senses", children: [
+    shown2.map((g, i) => /* @__PURE__ */ jsxs9("div", { className: "cl-sense", children: [
+      /* @__PURE__ */ jsxs9("p", { className: "cl-gloss", children: [
+        /* @__PURE__ */ jsx9("b", { children: POS_LABEL[g.pos] }),
         shortGloss(g.gloss)
       ] }),
-      /* @__PURE__ */ jsx7("div", { className: "cl-alts", children: g.words.slice(0, 8).map((w) => /* @__PURE__ */ jsx7("button", { className: "cl-alt", "aria-pressed": w === card.current, onClick: () => onTry(w), children: w }, w)) })
+      /* @__PURE__ */ jsx9("div", { className: "cl-alts", children: g.words.slice(0, 8).map((w) => /* @__PURE__ */ jsx9("button", { className: "cl-alt", "aria-pressed": w === card.current, onClick: () => onTry(w), children: w }, w)) })
     ] }, i)),
-    groups.length > 3 ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", style: { marginLeft: 0, paddingLeft: 0 }, onClick: onToggle, children: card.all ? "Fewer senses" : `${plural3(Math.min(groups.length, 12) - 3, "more sense", "more senses")}` }) : null
+    groups.length > 3 ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", style: { marginLeft: 0, paddingLeft: 0 }, onClick: onToggle, children: card.all ? "Fewer senses" : `${plural3(Math.min(groups.length, 12) - 3, "more sense", "more senses")}` }) : null
   ] });
-  const sugg = card.suggestions && !card.moved ? /* @__PURE__ */ jsxs7("div", { className: "cl-senses", children: [
-    /* @__PURE__ */ jsx7("p", { className: "cl-gloss", children: /* @__PURE__ */ jsx7("b", { children: "More like this from your editor" }) }),
-    /* @__PURE__ */ jsx7("div", { className: "cl-suggs", children: card.suggestions.map((o) => /* @__PURE__ */ jsxs7("button", { className: "cl-sugg", "aria-pressed": o.text === card.current, onClick: () => onTry(o.text), children: [
-      /* @__PURE__ */ jsx7("span", { children: o.text }),
-      o.why ? /* @__PURE__ */ jsx7("small", { children: o.why }) : null
+  const sugg = card.suggestions && !card.moved ? /* @__PURE__ */ jsxs9("div", { className: "cl-senses", children: [
+    /* @__PURE__ */ jsx9("p", { className: "cl-gloss", children: /* @__PURE__ */ jsx9("b", { children: "More like this from your editor" }) }),
+    /* @__PURE__ */ jsx9("div", { className: "cl-suggs", children: card.suggestions.map((o) => /* @__PURE__ */ jsxs9("button", { className: "cl-sugg", "aria-pressed": o.text === card.current, onClick: () => onTry(o.text), children: [
+      /* @__PURE__ */ jsx9("span", { children: o.text }),
+      o.why ? /* @__PURE__ */ jsx9("small", { children: o.why }) : null
     ] }, o.text)) }),
-    !card.phrase && groups.length && !card.dict ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", style: { marginLeft: 0, paddingLeft: 0, marginTop: 6 }, onClick: onDict, children: "Dictionary senses" }) : null,
-    !card.phrase && groups.length && card.dict ? /* @__PURE__ */ jsx7("div", { style: { marginTop: 14 }, children: shown2.map((g, i) => /* @__PURE__ */ jsxs7("div", { className: "cl-sense", children: [
-      /* @__PURE__ */ jsxs7("p", { className: "cl-gloss", children: [
-        /* @__PURE__ */ jsx7("b", { children: POS_LABEL[g.pos] }),
+    !card.phrase && groups.length && !card.dict ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", style: { marginLeft: 0, paddingLeft: 0, marginTop: 6 }, onClick: onDict, children: "Dictionary senses" }) : null,
+    !card.phrase && groups.length && card.dict ? /* @__PURE__ */ jsx9("div", { style: { marginTop: 14 }, children: shown2.map((g, i) => /* @__PURE__ */ jsxs9("div", { className: "cl-sense", children: [
+      /* @__PURE__ */ jsxs9("p", { className: "cl-gloss", children: [
+        /* @__PURE__ */ jsx9("b", { children: POS_LABEL[g.pos] }),
         shortGloss(g.gloss)
       ] }),
-      /* @__PURE__ */ jsx7("div", { className: "cl-alts", children: g.words.slice(0, 8).map((w) => /* @__PURE__ */ jsx7("button", { className: "cl-alt", "aria-pressed": w === card.current, onClick: () => onTry(w), children: w }, w)) })
+      /* @__PURE__ */ jsx9("div", { className: "cl-alts", children: g.words.slice(0, 8).map((w) => /* @__PURE__ */ jsx9("button", { className: "cl-alt", "aria-pressed": w === card.current, onClick: () => onTry(w), children: w }, w)) })
     ] }, i)) }) : null
   ] }) : null;
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
-    /* @__PURE__ */ jsxs7("div", { className: "cl-meta", children: [
-      /* @__PURE__ */ jsx7("span", { children: card.phrase ? "Other wording" : "Other words" }),
-      /* @__PURE__ */ jsx7("span", { children: card.suggestions || card.phrase ? "" : "Dictionary, built in" })
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
+    /* @__PURE__ */ jsxs9("div", { className: "cl-meta", children: [
+      /* @__PURE__ */ jsx9("span", { children: card.phrase ? "Other wording" : "Other words" }),
+      /* @__PURE__ */ jsx9("span", { children: card.suggestions || card.phrase ? "" : "Dictionary, built in" })
     ] }),
-    /* @__PURE__ */ jsx7("p", { className: "cl-word", "data-phrase": card.phrase ? "" : void 0, children: card.current }),
+    /* @__PURE__ */ jsx9("p", { className: "cl-word", "data-phrase": card.phrase ? "" : void 0, children: card.current }),
     sugg || body,
-    card.tried.length && !card.moved ? /* @__PURE__ */ jsxs7("div", { className: "cl-tried", role: "group", "aria-label": "Words you tried", children: [
-      /* @__PURE__ */ jsx7("button", { className: "cl-alt", "data-yours": "", "aria-pressed": card.current === card.original, onClick: () => onTry(card.original), children: card.original }),
-      card.tried.map((w) => /* @__PURE__ */ jsx7("button", { className: "cl-alt", "aria-pressed": card.current === w, onClick: () => onTry(w), children: w }, w))
+    card.tried.length && !card.moved ? /* @__PURE__ */ jsxs9("div", { className: "cl-tried", role: "group", "aria-label": "Words you tried", children: [
+      /* @__PURE__ */ jsx9("button", { className: "cl-alt", "data-yours": "", "aria-pressed": card.current === card.original, onClick: () => onTry(card.original), children: card.original }),
+      card.tried.map((w) => /* @__PURE__ */ jsx9("button", { className: "cl-alt", "aria-pressed": card.current === w, onClick: () => onTry(w), children: w }, w))
     ] }) : null,
-    /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-      !card.suggestions && !card.moved && !card.loading && canSuggest ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": card.phrase || !groups.length ? "primary" : "ghost", onClick: onSuggest, children: "Suggest wording" }) : null,
-      card.current !== card.original && !card.moved ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => onTry(card.original), children: card.phrase ? "Go back to yours" : `Go back to “${card.original}”` }) : null,
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: onDone, children: "Done" })
+    /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+      !card.suggestions && !card.moved && !card.loading && canSuggest ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": card.phrase || !groups.length ? "primary" : "ghost", onClick: onSuggest, children: "Suggest wording" }) : null,
+      card.current !== card.original && !card.moved ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => onTry(card.original), children: card.phrase ? "Go back to yours" : `Go back to “${card.original}”` }) : null,
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: onDone, children: "Done" })
     ] }),
-    card.suggestions ? /* @__PURE__ */ jsx7("p", { className: "cl-prov", title: card.suggestedBy ? `Written by ${card.suggestedBy}` : void 0, children: "Suggested by your model" }) : null
+    card.suggestions ? /* @__PURE__ */ jsx9("p", { className: "cl-prov", title: card.suggestedBy ? `Written by ${card.suggestedBy}` : void 0, children: "Suggested by your model" }) : null
   ] });
 }
 function ChangeIt({ onAsk, why }) {
-  const [text, setText] = useState3("");
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-change", role: "group", "aria-label": "Change it", children: [
-    /* @__PURE__ */ jsxs7("div", { className: "cl-chips", children: [
-      ["Shorter", "Plainer", "Keep my rhythm"].map((x) => /* @__PURE__ */ jsx7("button", { className: "cl-chip", onClick: () => onAsk(x.toLowerCase()), children: x }, x)),
-      /* @__PURE__ */ jsx7("button", { className: "cl-chip", onClick: () => onAsk("why"), children: "Why?" })
+  const [text, setText] = useState5("");
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-change", role: "group", "aria-label": "Change it", children: [
+    /* @__PURE__ */ jsxs9("div", { className: "cl-chips", children: [
+      ["Shorter", "Plainer", "Keep my rhythm"].map((x) => /* @__PURE__ */ jsx9("button", { className: "cl-chip", onClick: () => onAsk(x.toLowerCase()), children: x }, x)),
+      /* @__PURE__ */ jsx9("button", { className: "cl-chip", onClick: () => onAsk("why"), children: "Why?" })
     ] }),
-    /* @__PURE__ */ jsx7(
+    /* @__PURE__ */ jsx9(
       "input",
       {
         className: "cl-chipfield",
@@ -6817,7 +7762,7 @@ function ChangeIt({ onAsk, why }) {
         }
       }
     ),
-    why ? /* @__PURE__ */ jsx7("p", { className: "cl-reason cl-why", children: why }) : null
+    why ? /* @__PURE__ */ jsx9("p", { className: "cl-reason cl-why", children: why }) : null
   ] });
 }
 function Tiles({ options, pick: pick2, onPick, expected = 3 }) {
@@ -6827,47 +7772,47 @@ function Tiles({ options, pick: pick2, onPick, expected = 3 }) {
     const m = String(o.move || o.how || "").trim();
     return m ? m[0].toUpperCase() + m.slice(1) : "";
   };
-  return /* @__PURE__ */ jsx7("div", { className: "cl-tiles", role: "group", "aria-label": "Suggestions", children: Array.from({ length: n }, (_, i) => options[i] ? /* @__PURE__ */ jsxs7("button", { className: "cl-tile", "data-opt": "", "aria-pressed": pick2 === i, title: label(options[i]) || void 0, onClick: () => onPick(i), onMouseDown: (e) => e.preventDefault(), children: [
-    /* @__PURE__ */ jsx7("b", { className: "cl-tile-l", children: letters2[i] }),
-    /* @__PURE__ */ jsxs7("span", { className: "cl-tile-body", children: [
-      /* @__PURE__ */ jsx7("span", { className: "cl-tile-text", children: options[i].text }),
-      options[i].unsupported && options[i].unsupported.length ? /* @__PURE__ */ jsxs7("small", { className: "cl-tile-adds", children: [
-        /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
+  return /* @__PURE__ */ jsx9("div", { className: "cl-tiles", role: "group", "aria-label": "Suggestions", children: Array.from({ length: n }, (_, i) => options[i] ? /* @__PURE__ */ jsxs9("button", { className: "cl-tile", "data-opt": "", "aria-pressed": pick2 === i, title: label(options[i]) || void 0, onClick: () => onPick(i), onMouseDown: (e) => e.preventDefault(), children: [
+    /* @__PURE__ */ jsx9("b", { className: "cl-tile-l", children: letters2[i] }),
+    /* @__PURE__ */ jsxs9("span", { className: "cl-tile-body", children: [
+      /* @__PURE__ */ jsx9("span", { className: "cl-tile-text", children: options[i].text }),
+      options[i].unsupported && options[i].unsupported.length ? /* @__PURE__ */ jsxs9("small", { className: "cl-tile-adds", children: [
+        /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
         "Adds a fact"
       ] }) : null
     ] })
-  ] }, i) : /* @__PURE__ */ jsxs7("span", { className: "cl-tile", "data-wait": "", "aria-label": `${letters2[i]}, still being written`, children: [
-    /* @__PURE__ */ jsx7("b", { className: "cl-tile-l", children: letters2[i] }),
-    /* @__PURE__ */ jsxs7("span", { className: "cl-tile-body", children: [
-      /* @__PURE__ */ jsx7("i", { className: "cl-skel", style: { width: "46%" } }),
-      /* @__PURE__ */ jsx7("i", { className: "cl-skel" }),
-      /* @__PURE__ */ jsx7("i", { className: "cl-skel", style: { width: "72%" } })
+  ] }, i) : /* @__PURE__ */ jsxs9("span", { className: "cl-tile", "data-wait": "", "aria-label": `${letters2[i]}, still being written`, children: [
+    /* @__PURE__ */ jsx9("b", { className: "cl-tile-l", children: letters2[i] }),
+    /* @__PURE__ */ jsxs9("span", { className: "cl-tile-body", children: [
+      /* @__PURE__ */ jsx9("i", { className: "cl-skel", style: { width: "46%" } }),
+      /* @__PURE__ */ jsx9("i", { className: "cl-skel" }),
+      /* @__PURE__ */ jsx9("i", { className: "cl-skel", style: { width: "72%" } })
     ] })
   ] }, i)) });
 }
 function RecTime({ since }) {
-  const [, tick] = useState3(0);
-  useEffect4(() => {
+  const [, tick] = useState5(0);
+  useEffect6(() => {
     const t = setInterval(() => tick((n) => n + 1), 500);
     return () => clearInterval(t);
   }, []);
   const s = Math.max(0, Math.floor((Date.now() - (since || Date.now())) / 1e3));
-  return /* @__PURE__ */ jsxs7("span", { className: "cl-rectime", children: [
+  return /* @__PURE__ */ jsxs9("span", { className: "cl-rectime", children: [
     Math.floor(s / 60),
     ":",
     String(s % 60).padStart(2, "0")
   ] });
 }
 function BringMenu({ speech, speechLine, onFile, onLink, onPaste, onDictate, recording, off, onClose }) {
-  const ref = useRef4(null);
-  useEffect4(() => {
+  const ref = useRef6(null);
+  useEffect6(() => {
     const away = (e) => {
       if (ref.current && !ref.current.contains(e.target) && !(e.target.closest && e.target.closest("[aria-haspopup=menu]"))) onClose();
     };
     document.addEventListener("mousedown", away);
     return () => document.removeEventListener("mousedown", away);
   }, [onClose]);
-  useEffect4(() => {
+  useEffect6(() => {
     const first = ref.current && ref.current.querySelector(".cl-item:not([disabled])");
     first && first.focus();
   }, []);
@@ -6884,27 +7829,27 @@ function BringMenu({ speech, speechLine, onFile, onLink, onPaste, onDictate, rec
     else if (e.key === "End") go(items.length - 1);
     else if (e.key === "Tab") onClose();
   }
-  const item = (label, where, fn, disabled) => /* @__PURE__ */ jsxs7("button", { className: "cl-item", role: "menuitem", disabled, onClick: fn, children: [
-    /* @__PURE__ */ jsx7("span", { className: "cl-name", children: label }),
-    /* @__PURE__ */ jsx7("small", { children: where })
+  const item = (label, where, fn, disabled) => /* @__PURE__ */ jsxs9("button", { className: "cl-item", role: "menuitem", disabled, onClick: fn, children: [
+    /* @__PURE__ */ jsx9("span", { className: "cl-name", children: label }),
+    /* @__PURE__ */ jsx9("small", { children: where })
   ] });
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-menu cl-bring", role: "menu", "aria-label": "Bring in", ref, onKeyDown: keys, children: [
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-menu cl-bring", role: "menu", "aria-label": "Bring in", ref, onKeyDown: keys, children: [
     item("A Word file", "New piece", () => onFile("word"), off),
     item("A PDF", "New piece", () => onFile("pdf"), off),
     item("A text or Markdown file", "New piece", () => onFile("text"), off),
     item("A link", "New piece or at the cursor", onLink, off),
-    /* @__PURE__ */ jsx7("div", { className: "cl-sep" }),
+    /* @__PURE__ */ jsx9("div", { className: "cl-sep" }),
     speech && !speech.ready ? null : item("Talk it through", speechLine || "At the cursor", onDictate, off || recording),
     item("Paste text", "New piece or at the cursor", onPaste, false)
   ] });
 }
 function LinkSheet({ conn, onClose, onNew, onInsert }) {
-  const [url, setUrl] = useState3("");
-  const [busy, setBusy] = useState3(false);
-  const [err, setErr] = useState3(null);
-  const [page, setPage] = useState3(null);
-  const ref = useRef4(null);
-  useEffect4(() => {
+  const [url, setUrl] = useState5("");
+  const [busy, setBusy] = useState5(false);
+  const [err, setErr] = useState5(null);
+  const [page, setPage] = useState5(null);
+  const ref = useRef6(null);
+  useEffect6(() => {
     ref.current && ref.current.focus();
   }, []);
   async function fetchIt() {
@@ -6920,10 +7865,10 @@ function LinkSheet({ conn, onClose, onNew, onInsert }) {
     }
     setBusy(false);
   }
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet", role: "dialog", "aria-label": "Bring in a link", children: [
-    /* @__PURE__ */ jsx7("h2", { children: "Bring in a link" }),
-    /* @__PURE__ */ jsx7("p", { children: "Your Hermes web tool reads the page and The Clearing keeps its words. Public pages only." }),
-    /* @__PURE__ */ jsx7(
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet", role: "dialog", "aria-label": "Bring in a link", children: [
+    /* @__PURE__ */ jsx9("h2", { children: "Bring in a link" }),
+    /* @__PURE__ */ jsx9("p", { children: "Your Hermes web tool reads the page and The Clearing keeps its words. Public pages only." }),
+    /* @__PURE__ */ jsx9(
       "input",
       {
         className: "cl-field-input",
@@ -6946,84 +7891,84 @@ function LinkSheet({ conn, onClose, onNew, onInsert }) {
         disabled: busy || conn !== "ok"
       }
     ),
-    err && /* @__PURE__ */ jsxs7("p", { className: "cl-status", children: [
-      /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-      /* @__PURE__ */ jsx7("span", { children: err })
+    err && /* @__PURE__ */ jsxs9("p", { className: "cl-status", children: [
+      /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+      /* @__PURE__ */ jsx9("span", { children: err })
     ] }),
-    busy && /* @__PURE__ */ jsxs7("p", { className: "cl-working", style: { marginTop: 12 }, children: [
-      /* @__PURE__ */ jsxs7("span", { className: "cl-dots", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsx7("i", {}),
-        /* @__PURE__ */ jsx7("i", {}),
-        /* @__PURE__ */ jsx7("i", {})
+    busy && /* @__PURE__ */ jsxs9("p", { className: "cl-working", style: { marginTop: 12 }, children: [
+      /* @__PURE__ */ jsxs9("span", { className: "cl-dots", "aria-hidden": "true", children: [
+        /* @__PURE__ */ jsx9("i", {}),
+        /* @__PURE__ */ jsx9("i", {}),
+        /* @__PURE__ */ jsx9("i", {})
       ] }),
       "Reading the page"
     ] }),
-    page && /* @__PURE__ */ jsxs7("div", { className: "cl-linkpage", children: [
-      /* @__PURE__ */ jsx7("b", { children: page.title || page.url }),
-      /* @__PURE__ */ jsx7("span", { children: plural3(wordCount(page.body), "word", "words") })
+    page && /* @__PURE__ */ jsxs9("div", { className: "cl-linkpage", children: [
+      /* @__PURE__ */ jsx9("b", { children: page.title || page.url }),
+      /* @__PURE__ */ jsx9("span", { children: plural3(wordCount(page.body), "word", "words") })
     ] }),
-    /* @__PURE__ */ jsxs7("div", { className: "cl-row", style: { marginTop: 14 }, children: [
-      page ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => onNew(page.title, quotedSource(page.title, page.url, page.body, 4e5, page.date), page.url), children: "Make it a new piece" }),
-        /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => onInsert(quotedSource(page.title, page.url, page.body, 2e4, page.date)), children: "Add it at my cursor" })
-      ] }) : /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", disabled: busy || !url.trim() || conn !== "ok", onClick: fetchIt, children: "Bring it in" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: onClose, children: "Cancel" })
+    /* @__PURE__ */ jsxs9("div", { className: "cl-row", style: { marginTop: 14 }, children: [
+      page ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+        /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => onNew(page.title, quotedSource(page.title, page.url, page.body, 4e5, page.date), page.url), children: "Make it a new piece" }),
+        /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => onInsert(quotedSource(page.title, page.url, page.body, 2e4, page.date)), children: "Add it at my cursor" })
+      ] }) : /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", disabled: busy || !url.trim() || conn !== "ok", onClick: fetchIt, children: "Bring it in" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: onClose, children: "Cancel" })
     ] })
   ] });
 }
 function PasteSheet({ conn, onClose, onNew, onInsert }) {
-  const [text, setText] = useState3("");
-  const ref = useRef4(null);
-  useEffect4(() => {
+  const [text, setText] = useState5("");
+  const ref = useRef6(null);
+  useEffect6(() => {
     ref.current && ref.current.focus();
   }, []);
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet", role: "dialog", "aria-label": "Paste text", children: [
-    /* @__PURE__ */ jsx7("h2", { children: "Paste text" }),
-    /* @__PURE__ */ jsx7("p", { children: "Paste your text here, then choose where it goes." }),
-    /* @__PURE__ */ jsx7("textarea", { className: "cl-rule cl-pastebox", ref, rows: 7, "aria-label": "The text to bring in", value: text, onChange: (e) => setText(e.target.value) }),
-    /* @__PURE__ */ jsxs7("div", { className: "cl-row", style: { marginTop: 12 }, children: [
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", disabled: !text.trim() || conn !== "ok", onClick: () => onNew(text), children: "Make it a new piece" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: !text.trim(), onClick: () => onInsert(text), children: "Add it at the cursor" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: onClose, children: "Cancel" })
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet", role: "dialog", "aria-label": "Paste text", children: [
+    /* @__PURE__ */ jsx9("h2", { children: "Paste text" }),
+    /* @__PURE__ */ jsx9("p", { children: "Paste your text here, then choose where it goes." }),
+    /* @__PURE__ */ jsx9("textarea", { className: "cl-rule cl-pastebox", ref, rows: 7, "aria-label": "The text to bring in", value: text, onChange: (e) => setText(e.target.value) }),
+    /* @__PURE__ */ jsxs9("div", { className: "cl-row", style: { marginTop: 12 }, children: [
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", disabled: !text.trim() || conn !== "ok", onClick: () => onNew(text), children: "Make it a new piece" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", disabled: !text.trim(), onClick: () => onInsert(text), children: "Add it at the cursor" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: onClose, children: "Cancel" })
     ] })
   ] });
 }
 function Working({ card, onStop }) {
-  const [, tick] = useState3(0);
-  useEffect4(() => {
+  const [, tick] = useState5(0);
+  useEffect6(() => {
     const t = setInterval(() => tick((n) => n + 1), 1e3);
     return () => clearInterval(t);
   }, []);
   const secs = Math.max(0, Math.round((Date.now() - card.at) / 1e3));
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-note", children: [
-    /* @__PURE__ */ jsxs7("div", { className: "cl-meta", children: [
-      /* @__PURE__ */ jsx7("span", { children: card.pass.title }),
-      /* @__PURE__ */ jsxs7("span", { children: [
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-note", children: [
+    /* @__PURE__ */ jsxs9("div", { className: "cl-meta", children: [
+      /* @__PURE__ */ jsx9("span", { children: card.pass.title }),
+      /* @__PURE__ */ jsxs9("span", { children: [
         secs,
         " s"
       ] })
     ] }),
-    /* @__PURE__ */ jsxs7("p", { className: "cl-working", children: [
-      /* @__PURE__ */ jsxs7("span", { className: "cl-dots", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsx7("i", {}),
-        /* @__PURE__ */ jsx7("i", {}),
-        /* @__PURE__ */ jsx7("i", {})
+    /* @__PURE__ */ jsxs9("p", { className: "cl-working", children: [
+      /* @__PURE__ */ jsxs9("span", { className: "cl-dots", "aria-hidden": "true", children: [
+        /* @__PURE__ */ jsx9("i", {}),
+        /* @__PURE__ */ jsx9("i", {}),
+        /* @__PURE__ */ jsx9("i", {})
       ] }),
       card.pass.step || (card.pass.selection ? "Reading the passage you selected" : "Reading your piece")
     ] }),
-    /* @__PURE__ */ jsx7("div", { className: "cl-row", children: /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: onStop, children: "Stop" }) })
+    /* @__PURE__ */ jsx9("div", { className: "cl-row", children: /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: onStop, children: "Stop" }) })
   ] });
 }
-function TitleMenu({ pieces, piece, trash, scene, conn, shape, onVoice, onShape, onNew, onOpen, onFile, onTrash, onSheet, onScene, onClose }) {
-  const ref = useRef4(null);
-  useEffect4(() => {
+function TitleMenu({ pieces, piece, trash, scene, conn, shape, onVoice, onDraft, onShape, onNew, onOpen, onFile, onTrash, onSheet, onScene, onClose }) {
+  const ref = useRef6(null);
+  useEffect6(() => {
     const away = (e) => {
       if (ref.current && !ref.current.contains(e.target) && !(e.target.closest && e.target.closest(".cl-titlebtn"))) onClose();
     };
     document.addEventListener("mousedown", away);
     return () => document.removeEventListener("mousedown", away);
   }, [onClose]);
-  useEffect4(() => {
+  useEffect6(() => {
     const first = ref.current && ref.current.querySelector(".cl-item:not([disabled])");
     first && first.focus();
   }, []);
@@ -7042,40 +7987,44 @@ function TitleMenu({ pieces, piece, trash, scene, conn, shape, onVoice, onShape,
   }
   const off = conn !== "ok";
   const recent = pieces.filter((p) => !piece || p.id !== piece.id).slice(0, 6);
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-menu", role: "menu", ref, onKeyDown: keys, children: [
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitem", disabled: off, onClick: onNew, children: "New piece" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitem", disabled: off, onClick: onFile, children: "Open a file" }),
-    recent.length ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-      /* @__PURE__ */ jsx7("div", { className: "cl-sep" }),
-      /* @__PURE__ */ jsx7("div", { className: "cl-label", children: "Recent" })
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-menu", role: "menu", ref, onKeyDown: keys, children: [
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", disabled: off, onClick: onNew, children: "New piece" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", disabled: off, onClick: onFile, children: "Open a file" }),
+    recent.length ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+      /* @__PURE__ */ jsx9("div", { className: "cl-sep" }),
+      /* @__PURE__ */ jsx9("div", { className: "cl-label", children: "Recent" })
     ] }) : null,
-    recent.map((p) => /* @__PURE__ */ jsxs7("button", { className: "cl-item", role: "menuitem", onClick: () => onOpen(p.id), children: [
-      /* @__PURE__ */ jsx7("span", { className: "cl-name", children: p.title || "Untitled" }),
-      /* @__PURE__ */ jsx7("small", { children: plural3(p.words, "word", "words") })
+    recent.map((p) => /* @__PURE__ */ jsxs9("button", { className: "cl-item", role: "menuitem", onClick: () => onOpen(p.id), children: [
+      /* @__PURE__ */ jsx9("span", { className: "cl-name", children: p.title || "Untitled" }),
+      /* @__PURE__ */ jsx9("small", { children: plural3(p.words, "word", "words") })
     ] }, p.id)),
-    /* @__PURE__ */ jsx7("div", { className: "cl-sep" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitem", disabled: off || !piece || piece.local, onClick: () => onSheet("history"), children: "History" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitemcheckbox", "aria-checked": !!(piece && piece.voice), disabled: off || !piece || piece.local, onClick: onVoice, children: piece && piece.voice ? "Stop using as a voice sample" : "Use as a voice sample" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitem", disabled: off, onClick: () => onSheet("guidance"), children: "Your guidance" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitem", onClick: () => onSheet("library"), children: "All methods" }),
-    /* @__PURE__ */ jsx7("div", { className: "cl-sep" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitem", onClick: () => onSheet("room"), children: "The room" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitemcheckbox", "aria-checked": shape, onClick: onShape, children: shape ? "Hide the shape" : "Show the shape" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitem", disabled: off || !piece || piece.local, onClick: onTrash, children: "Move to trash" }),
-    /* @__PURE__ */ jsxs7("button", { className: "cl-item", role: "menuitem", disabled: off || !trash, onClick: () => onSheet("trash"), children: [
+    /* @__PURE__ */ jsx9("div", { className: "cl-sep" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", disabled: off || !piece || piece.local, onClick: () => onSheet("history"), children: "History" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitemcheckbox", "aria-checked": !!(piece && piece.voice), disabled: off || !piece || piece.local, onClick: onVoice, children: piece && piece.voice ? "Stop using as a voice sample" : "Use as a voice sample" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", disabled: off, onClick: () => onSheet("guidance"), children: "Your guidance" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", onClick: () => onSheet("library"), children: "All methods" }),
+    /* @__PURE__ */ jsx9("div", { className: "cl-sep" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", disabled: off || !piece || piece.local || piece.cached, onClick: onDraft, children: piece && piece.drafting ? COPY.draft.done : COPY.desk.draft }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", disabled: off, onClick: () => onSheet("practice"), children: "Practice" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", disabled: off, onClick: () => onSheet("keepers"), children: "Keepers" }),
+    /* @__PURE__ */ jsx9("div", { className: "cl-sep" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", onClick: () => onSheet("room"), children: "The room" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitemcheckbox", "aria-checked": shape, onClick: onShape, children: shape ? "Hide the shape" : "Show the shape" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", disabled: off || !piece || piece.local, onClick: onTrash, children: "Move to trash" }),
+    /* @__PURE__ */ jsxs9("button", { className: "cl-item", role: "menuitem", disabled: off || !trash, onClick: () => onSheet("trash"), children: [
       "Trash",
-      /* @__PURE__ */ jsx7("small", { children: trash || "" })
+      /* @__PURE__ */ jsx9("small", { children: trash || "" })
     ] }),
-    /* @__PURE__ */ jsx7("div", { className: "cl-sep" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitem", onClick: () => onSheet("about"), children: "About The Clearing" }),
-    /* @__PURE__ */ jsx7("button", { className: "cl-item", role: "menuitem", onClick: () => {
+    /* @__PURE__ */ jsx9("div", { className: "cl-sep" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", onClick: () => onSheet("about"), children: "About The Clearing" }),
+    /* @__PURE__ */ jsx9("button", { className: "cl-item", role: "menuitem", onClick: () => {
       if (api && api.os && api.os.openExternal) api.os.openExternal(MANUAL_URL);
     }, children: "The manual" })
   ] });
 }
 function FinishSheet({ title, body, piece, conn, onClose, onFinished, flush }) {
-  const [status, setStatus] = useState3(null);
-  const [word, setWord] = useState3(null);
+  const [status, setStatus] = useState5(null);
+  const [word, setWord] = useState5(null);
   const say = (ok, text) => setStatus({ ok, text });
   async function copy(kind) {
     const text = kind === "md" ? asMarkdown(title, body) : asPlainText(title, body);
@@ -7158,34 +8107,34 @@ function FinishSheet({ title, body, piece, conn, onClose, onFinished, flush }) {
       say(false, errorOf(e).detail);
     }
   }
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet", role: "dialog", "aria-label": "Finish", children: [
-    /* @__PURE__ */ jsx7("h2", { children: "Finish" }),
-    /* @__PURE__ */ jsxs7("p", { children: [
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet", role: "dialog", "aria-label": "Finish", children: [
+    /* @__PURE__ */ jsx9("h2", { children: "Finish" }),
+    /* @__PURE__ */ jsxs9("p", { children: [
       plural3(wordCount(body), "word", "words"),
       piece && piece.finished_version ? " · a version is already marked finished" : ""
     ] }),
-    /* @__PURE__ */ jsxs7("div", { className: "cl-actions", children: [
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => copy("md"), children: "Copy as Markdown" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => copy("txt"), children: "Copy as plain text" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => saveFile("md"), children: "Save as .md" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => saveFile("txt"), children: "Save as .txt" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: saveWord, children: "Save as Word" }),
-      word && !word.dialog && api && api.os && api.os.revealPath ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => api.os.revealPath(word.path), children: "Show the Word file" }) : /* @__PURE__ */ jsx7("span", {})
+    /* @__PURE__ */ jsxs9("div", { className: "cl-actions", children: [
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => copy("md"), children: "Copy as Markdown" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => copy("txt"), children: "Copy as plain text" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => saveFile("md"), children: "Save as .md" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => saveFile("txt"), children: "Save as .txt" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: saveWord, children: "Save as Word" }),
+      word && !word.dialog && api && api.os && api.os.revealPath ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => api.os.revealPath(word.path), children: "Show the Word file" }) : /* @__PURE__ */ jsx9("span", {})
     ] }),
-    /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: markFinished, children: "Mark this version finished" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: onClose, children: "Close" })
+    /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: markFinished, children: "Mark this version finished" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: onClose, children: "Close" })
     ] }),
-    status && /* @__PURE__ */ jsxs7("p", { className: "cl-status", role: "status", children: [
-      /* @__PURE__ */ jsx7(Icon2, { name: status.ok ? "check" : "alert" }),
-      /* @__PURE__ */ jsx7("span", { children: status.text })
+    status && /* @__PURE__ */ jsxs9("p", { className: "cl-status", role: "status", children: [
+      /* @__PURE__ */ jsx9(Icon2, { name: status.ok ? "check" : "alert" }),
+      /* @__PURE__ */ jsx9("span", { children: status.text })
     ] })
   ] });
 }
 function HistorySheet({ piece, current = "", onClose, onRestore, flush }) {
-  const [data, setData] = useState3(null);
-  const [err, setErr] = useState3(null);
-  useEffect4(() => {
+  const [data, setData] = useState5(null);
+  const [err, setErr] = useState5(null);
+  useEffect6(() => {
     (async () => {
       try {
         await flush();
@@ -7202,44 +8151,44 @@ function HistorySheet({ piece, current = "", onClose, onRestore, flush }) {
       setErr(errorOf(e).detail);
     }
   }
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet", role: "dialog", "aria-label": "History", children: [
-    /* @__PURE__ */ jsx7("h2", { children: "History" }),
-    err && /* @__PURE__ */ jsxs7("p", { className: "cl-status", children: [
-      /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-      /* @__PURE__ */ jsx7("span", { children: err })
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet", role: "dialog", "aria-label": "History", children: [
+    /* @__PURE__ */ jsx9("h2", { children: "History" }),
+    err && /* @__PURE__ */ jsxs9("p", { className: "cl-status", children: [
+      /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+      /* @__PURE__ */ jsx9("span", { children: err })
     ] }),
-    !data && !err && /* @__PURE__ */ jsx7("p", { children: "Loading" }),
-    data && (data.versions.length ? /* @__PURE__ */ jsx7("div", { className: "cl-versions", children: data.versions.map((v, i) => /* @__PURE__ */ jsxs7("div", { className: "cl-version", children: [
-      /* @__PURE__ */ jsx7("b", { children: v.id === data.finished ? "Finished" : v.label }),
-      /* @__PURE__ */ jsxs7("span", { children: [
+    !data && !err && /* @__PURE__ */ jsx9("p", { children: "Loading" }),
+    data && (data.versions.length ? /* @__PURE__ */ jsx9("div", { className: "cl-versions", children: data.versions.map((v, i) => /* @__PURE__ */ jsxs9("div", { className: "cl-version", children: [
+      /* @__PURE__ */ jsx9("b", { children: v.id === data.finished ? "Finished" : v.label }),
+      /* @__PURE__ */ jsxs9("span", { children: [
         timeAgo(v.created),
         " · ",
         plural3(v.words, "word", "words")
       ] }),
-      v.start === current.slice(0, 140) && v.words === wordCount(current) ? /* @__PURE__ */ jsx7("span", { className: "cl-version-now", children: "Same as the page" }) : /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => restore(v), children: "Restore" }),
-      v.changed ? /* @__PURE__ */ jsx7("p", { className: "cl-version-change", children: v.changed.kind === "cut" ? /* @__PURE__ */ jsx7("s", { children: v.changed.text }) : `“${v.changed.text}”` }) : null
-    ] }, v.id)) }) : /* @__PURE__ */ jsx7("p", { children: "No versions yet. One is kept each time you pause for two minutes, keep the editor's changes, or finish." })),
-    data && data.suggested && data.suggested.length ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
-      /* @__PURE__ */ jsx7("h3", { children: "Suggested text you used" }),
-      /* @__PURE__ */ jsx7("div", { className: "cl-versions", children: data.suggested.slice(0, 12).map((u, i) => /* @__PURE__ */ jsxs7("div", { className: "cl-version cl-used", children: [
-        /* @__PURE__ */ jsx7("b", { children: USED[u.kind] || u.label }),
-        /* @__PURE__ */ jsx7("span", { title: u.model ? `Written by ${u.model}` : void 0, children: timeAgo(u.created) }),
-        /* @__PURE__ */ jsxs7("p", { className: "cl-sample", children: [
+      v.start === current.slice(0, 140) && v.words === wordCount(current) ? /* @__PURE__ */ jsx9("span", { className: "cl-version-now", children: "Same as the page" }) : /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => restore(v), children: "Restore" }),
+      v.changed ? /* @__PURE__ */ jsx9("p", { className: "cl-version-change", children: v.changed.kind === "cut" ? /* @__PURE__ */ jsx9("s", { children: v.changed.text }) : `“${v.changed.text}”` }) : null
+    ] }, v.id)) }) : /* @__PURE__ */ jsx9("p", { children: "No versions yet. One is kept each time you pause for two minutes, keep the editor's changes, or finish." })),
+    data && data.suggested && data.suggested.length ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
+      /* @__PURE__ */ jsx9("h3", { children: "Suggested text you used" }),
+      /* @__PURE__ */ jsx9("div", { className: "cl-versions", children: data.suggested.slice(0, 12).map((u, i) => /* @__PURE__ */ jsxs9("div", { className: "cl-version cl-used", children: [
+        /* @__PURE__ */ jsx9("b", { children: USED[u.kind] || u.label }),
+        /* @__PURE__ */ jsx9("span", { title: u.model ? `Written by ${u.model}` : void 0, children: timeAgo(u.created) }),
+        /* @__PURE__ */ jsxs9("p", { className: "cl-sample", children: [
           "“",
           u.chosen.length > 160 ? `${u.chosen.slice(0, 157).trimEnd()}…` : u.chosen,
           "”"
         ] })
       ] }, i)) })
     ] }) : null,
-    /* @__PURE__ */ jsx7("div", { className: "cl-row", children: /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }) })
+    /* @__PURE__ */ jsx9("div", { className: "cl-row", children: /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }) })
   ] });
 }
 function TrashSheet({ onClose, onRestore, onDeleted }) {
-  const [items, setItems] = useState3(null);
-  const [ask, setAsk] = useState3(null);
-  const [err, setErr] = useState3(null);
-  const [busy, setBusy] = useState3(false);
-  useEffect4(() => {
+  const [items, setItems] = useState5(null);
+  const [ask, setAsk] = useState5(null);
+  const [err, setErr] = useState5(null);
+  const [busy, setBusy] = useState5(false);
+  useEffect6(() => {
     rest("/pieces").then((r) => setItems(r.trash)).catch(() => setItems([]));
   }, []);
   async function remove(what) {
@@ -7258,56 +8207,56 @@ function TrashSheet({ onClose, onRestore, onDeleted }) {
       setBusy(false);
     }
   }
-  const confirm = (what, text, many) => /* @__PURE__ */ jsxs7("div", { className: "cl-confirm", role: "alertdialog", "aria-label": "Delete forever", children: [
-    /* @__PURE__ */ jsxs7("p", { children: [
+  const confirm = (what, text, many) => /* @__PURE__ */ jsxs9("div", { className: "cl-confirm", role: "alertdialog", "aria-label": "Delete forever", children: [
+    /* @__PURE__ */ jsxs9("p", { children: [
       text,
       " ",
       many ? "Their" : "Its",
       " versions and editor history go too. This can't be undone."
     ] }),
-    /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "danger", disabled: busy, onClick: () => remove(what), autoFocus: true, children: "Delete forever" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, onClick: () => setAsk(null), children: "Keep it" })
+    /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "danger", disabled: busy, onClick: () => remove(what), autoFocus: true, children: "Delete forever" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, onClick: () => setAsk(null), children: "Keep it" })
     ] })
   ] });
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet", role: "dialog", "aria-label": "Trash", children: [
-    /* @__PURE__ */ jsx7("h2", { children: "Trash" }),
-    /* @__PURE__ */ jsx7("p", { children: "Pieces in the trash are kept until you restore them or delete them forever." }),
-    err && /* @__PURE__ */ jsxs7("p", { className: "cl-status", role: "status", children: [
-      /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-      /* @__PURE__ */ jsx7("span", { children: err })
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet", role: "dialog", "aria-label": "Trash", children: [
+    /* @__PURE__ */ jsx9("h2", { children: "Trash" }),
+    /* @__PURE__ */ jsx9("p", { children: "Pieces in the trash are kept until you restore them or delete them forever." }),
+    err && /* @__PURE__ */ jsxs9("p", { className: "cl-status", role: "status", children: [
+      /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+      /* @__PURE__ */ jsx9("span", { children: err })
     ] }),
-    /* @__PURE__ */ jsxs7("div", { className: "cl-versions", children: [
-      (items || []).map((p) => /* @__PURE__ */ jsxs7("div", { className: "cl-version", children: [
-        /* @__PURE__ */ jsx7("b", { children: p.title || "Untitled" }),
-        /* @__PURE__ */ jsxs7("span", { children: [
+    /* @__PURE__ */ jsxs9("div", { className: "cl-versions", children: [
+      (items || []).map((p) => /* @__PURE__ */ jsxs9("div", { className: "cl-version", children: [
+        /* @__PURE__ */ jsx9("b", { children: p.title || "Untitled" }),
+        /* @__PURE__ */ jsxs9("span", { children: [
           plural3(p.words, "word", "words"),
           " · moved ",
           timeAgo(p.trashed)
         ] }),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-trash-acts", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, onClick: () => onRestore(p.id), children: "Restore" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, "aria-label": `Delete ${p.title || "Untitled"} forever`, onClick: () => setAsk(p.id), children: "Delete forever" })
+        /* @__PURE__ */ jsxs9("div", { className: "cl-trash-acts", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, onClick: () => onRestore(p.id), children: "Restore" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", disabled: busy, "aria-label": `Delete ${p.title || "Untitled"} forever`, onClick: () => setAsk(p.id), children: "Delete forever" })
         ] }),
         ask === p.id ? confirm(p.id, `Delete “${p.title || "Untitled"}” forever?`) : null
       ] }, p.id)),
-      items && !items.length ? /* @__PURE__ */ jsx7("p", { children: "The trash is empty." }) : null
+      items && !items.length ? /* @__PURE__ */ jsx9("p", { children: "The trash is empty." }) : null
     ] }),
     ask === "all" && items && items.length ? confirm("all", items.length === 1 ? "Delete the one piece in the trash forever?" : `Delete all ${items.length} pieces in the trash forever?`, items.length > 1) : null,
-    /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }),
-      items && items.length ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: busy || ask === "all", onClick: () => setAsk("all"), children: "Empty the trash" }) : null
+    /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }),
+      items && items.length ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", disabled: busy || ask === "all", onClick: () => setAsk("all"), children: "Empty the trash" }) : null
     ] })
   ] });
 }
 function RoomSheet({ scene, look, picture, conn, suggestions, onSuggestions, onPicture, onScene, onLook, onClose }) {
-  const [status, setStatus] = useState3(null);
-  const fileRef = useRef4(null);
+  const [status, setStatus] = useState5(null);
+  const fileRef = useRef6(null);
   const dark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
   const shown2 = sceneShown(scene, dark);
-  const row = (label, value, options, set, wrap) => /* @__PURE__ */ jsxs7("div", { className: "cl-setting", role: "group", "aria-label": label, children: [
-    /* @__PURE__ */ jsx7("span", { children: label }),
-    /* @__PURE__ */ jsx7("div", { className: "cl-choices", "data-wrap": wrap ? "" : void 0, children: options.map(([v, l]) => /* @__PURE__ */ jsx7("button", { className: "cl-choice", "aria-pressed": value === v, onClick: () => set(v), children: l }, v)) })
+  const row = (label, value, options, set, wrap) => /* @__PURE__ */ jsxs9("div", { className: "cl-setting", role: "group", "aria-label": label, children: [
+    /* @__PURE__ */ jsx9("span", { children: label }),
+    /* @__PURE__ */ jsx9("div", { className: "cl-choices", "data-wrap": wrap ? "" : void 0, children: options.map(([v, l]) => /* @__PURE__ */ jsx9("button", { className: "cl-choice", "aria-pressed": value === v, onClick: () => set(v), children: l }, v)) })
   ] });
   async function upload(file) {
     if (!file) return;
@@ -7347,112 +8296,112 @@ function RoomSheet({ scene, look, picture, conn, suggestions, onSuggestions, onP
       else setStatus({ ok: false, text: "Your own picture needs The Clearing turned on. Turn it on in Settings, Plugins." });
     } else onScene(v);
   };
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet", role: "dialog", "aria-label": "The room", children: [
-    /* @__PURE__ */ jsx7("h2", { children: "The room" }),
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet", role: "dialog", "aria-label": "The room", children: [
+    /* @__PURE__ */ jsx9("h2", { children: "The room" }),
     row("Scene", shown2, SCENES, pickScene, true),
-    shown2 === "own" && picture ? /* @__PURE__ */ jsxs7("div", { className: "cl-row", style: { margin: "-4px 0 12px" }, children: [
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => fileRef.current && fileRef.current.click(), children: "Change the picture" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: remove, children: "Remove it" })
+    shown2 === "own" && picture ? /* @__PURE__ */ jsxs9("div", { className: "cl-row", style: { margin: "-4px 0 12px" }, children: [
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => fileRef.current && fileRef.current.click(), children: "Change the picture" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: remove, children: "Remove it" })
     ] }) : null,
-    /* @__PURE__ */ jsx7("input", { type: "file", ref: fileRef, accept: "image/jpeg,image/png,image/webp", style: { display: "none" }, onChange: (e) => {
+    /* @__PURE__ */ jsx9("input", { type: "file", ref: fileRef, accept: "image/jpeg,image/png,image/webp", style: { display: "none" }, onChange: (e) => {
       upload(e.target.files && e.target.files[0]);
       e.target.value = "";
     } }),
     row("Text", look.size, [["regular", "Regular"], ["large", "Larger"]], (v) => onLook("size", v)),
     row("Contrast", look.contrast, [["standard", "Standard"], ["high", "Stronger"]], (v) => onLook("contrast", v)),
     row("Suggested text", suggestions ? "on" : "off", [["on", "Shown"], ["off", "Off"]], (v) => onSuggestions(v === "on")),
-    /* @__PURE__ */ jsx7("p", { style: { marginTop: 10 }, children: suggestions ? "Your model writes suggested rewrites, next sentences, endings and titles. Each one goes into your page only when you click Use this." : "Off: your model points and asks but drafts no words. Quick check, other words and the editor's notes still work." }),
-    status && /* @__PURE__ */ jsxs7("p", { className: "cl-status", role: "status", children: [
-      /* @__PURE__ */ jsx7(Icon2, { name: status.ok ? "check" : "alert" }),
-      /* @__PURE__ */ jsx7("span", { children: status.text })
+    /* @__PURE__ */ jsx9("p", { style: { marginTop: 10 }, children: suggestions ? "Your model writes suggested rewrites, next sentences, endings and titles. Each one goes into your page only when you click Use this." : "Off: your model points and asks but drafts no words. Quick check, other words and the editor's notes still work." }),
+    status && /* @__PURE__ */ jsxs9("p", { className: "cl-status", role: "status", children: [
+      /* @__PURE__ */ jsx9(Icon2, { name: status.ok ? "check" : "alert" }),
+      /* @__PURE__ */ jsx9("span", { children: status.text })
     ] }),
-    /* @__PURE__ */ jsx7("div", { className: "cl-row", style: { marginTop: 14 }, children: /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Done" }) })
+    /* @__PURE__ */ jsx9("div", { className: "cl-row", style: { marginTop: 14 }, children: /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Done" }) })
   ] });
 }
 function AboutSheet({ onClose, onLibrary }) {
   const credits = additions_default.credits.filter((c) => c.software);
-  const link = (c) => /* @__PURE__ */ jsx7("a", { href: c.url, target: "_blank", rel: "noopener noreferrer", onClick: (e) => {
+  const link = (c) => /* @__PURE__ */ jsx9("a", { href: c.url, target: "_blank", rel: "noopener noreferrer", onClick: (e) => {
     if (api && api.os && api.os.openExternal) {
       e.preventDefault();
       api.os.openExternal(c.url);
     }
   }, children: c.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") });
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet cl-about", role: "dialog", "aria-labelledby": "cl-about-title", children: [
-    /* @__PURE__ */ jsx7("h2", { id: "cl-about-title", children: "About The Clearing" }),
-    /* @__PURE__ */ jsxs7("p", { children: [
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet cl-about", role: "dialog", "aria-labelledby": "cl-about-title", children: [
+    /* @__PURE__ */ jsx9("h2", { id: "cl-about-title", children: "About The Clearing" }),
+    /* @__PURE__ */ jsxs9("p", { children: [
       "A quiet page for writing, with your Hermes model as the editor. It reads your piece the way a good editor would, marks the passages worth changing, and shows a better version in your page. ",
-      /* @__PURE__ */ jsx7("b", { children: "Use this" }),
+      /* @__PURE__ */ jsx9("b", { children: "Use this" }),
       " puts a suggestion into your page, and ",
-      /* @__PURE__ */ jsx7("b", { children: "Undo" }),
+      /* @__PURE__ */ jsx9("b", { children: "Undo" }),
       " takes it out again."
     ] }),
-    /* @__PURE__ */ jsx7("h3", { children: "Where your words go" }),
-    /* @__PURE__ */ jsx7("p", { children: "Your pieces and their history are kept in Hermes's data folder. When you ask the editor for something, the piece or the passage you selected goes to the model you picked in Hermes: a model on your own machine keeps it there, and a cloud model sends it to that provider. Talk it through sends your recording to the speech-to-text set up in Hermes to type it out. Quick check and Other words work without a model." }),
-    /* @__PURE__ */ jsx7("h3", { children: "Credits" }),
-    /* @__PURE__ */ jsx7("ul", { className: "cl-credits", children: credits.map((c) => /* @__PURE__ */ jsxs7("li", { children: [
-      /* @__PURE__ */ jsxs7("b", { children: [
+    /* @__PURE__ */ jsx9("h3", { children: "Where your words go" }),
+    /* @__PURE__ */ jsx9("p", { children: "Your pieces and their history are kept in Hermes's data folder. When you ask the editor for something, the piece or the passage you selected goes to the model you picked in Hermes: a model on your own machine keeps it there, and a cloud model sends it to that provider. Talk it through sends your recording to the speech-to-text set up in Hermes to type it out. Quick check and Other words work without a model." }),
+    /* @__PURE__ */ jsx9("h3", { children: "Credits" }),
+    /* @__PURE__ */ jsx9("ul", { className: "cl-credits", children: credits.map((c) => /* @__PURE__ */ jsxs9("li", { children: [
+      /* @__PURE__ */ jsxs9("b", { children: [
         c.name,
         "."
       ] }),
       " ",
       c.what.replace(/\s*The notice is in [^ ]+\.txt\./, ""),
-      c.url ? /* @__PURE__ */ jsxs7(Fragment2, { children: [
+      c.url ? /* @__PURE__ */ jsxs9(Fragment3, { children: [
         " ",
         link(c)
       ] }) : null
     ] }, c.name)) }),
-    /* @__PURE__ */ jsxs7("div", { className: "cl-row cl-about-row", children: [
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: onLibrary, children: "All methods" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" })
+    /* @__PURE__ */ jsxs9("div", { className: "cl-row cl-about-row", children: [
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: onLibrary, children: "All methods" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" })
     ] })
   ] });
 }
 function LibrarySheet({ targets, onClose, onRun }) {
-  const menu = useMemo(() => libraryMenu(targets, additions_default), [targets]);
-  const [open, setOpen] = useState3(() => store().get("libopen", "Editor passes"));
+  const menu = useMemo3(() => libraryMenu(targets, additions_default), [targets]);
+  const [open, setOpen] = useState5(() => store().get("libopen", "Editor passes"));
   const toggle = (t) => setOpen((o) => {
     const n = o === t ? null : t;
     store().set("libopen", n);
     return n;
   });
-  const item = (t) => /* @__PURE__ */ jsxs7("button", { className: "cl-libitem", onClick: () => onRun(t), children: [
-    /* @__PURE__ */ jsx7("strong", { children: t.title }),
-    /* @__PURE__ */ jsx7("span", { children: t.detail })
+  const item = (t) => /* @__PURE__ */ jsxs9("button", { className: "cl-libitem", onClick: () => onRun(t), children: [
+    /* @__PURE__ */ jsx9("strong", { children: t.title }),
+    /* @__PURE__ */ jsx9("span", { children: t.detail })
   ] }, t.id);
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet cl-libsheet", role: "dialog", "aria-label": "All methods", children: [
-    /* @__PURE__ */ jsx7("h2", { children: "All methods" }),
-    /* @__PURE__ */ jsx7("p", { children: "Choose one to run it on this piece. Select a passage first to run most of them on that passage only." }),
-    menu.sections.map((sec) => /* @__PURE__ */ jsxs7("section", { className: "cl-libsec", children: [
-      /* @__PURE__ */ jsxs7("button", { className: "cl-libhead", "aria-expanded": open === sec.title, onClick: () => toggle(sec.title), children: [
-        /* @__PURE__ */ jsx7("span", { children: sec.title }),
-        /* @__PURE__ */ jsx7("small", { children: sec.items.length })
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet cl-libsheet", role: "dialog", "aria-label": "All methods", children: [
+    /* @__PURE__ */ jsx9("h2", { children: "All methods" }),
+    /* @__PURE__ */ jsx9("p", { children: "Choose one to run it on this piece. Select a passage first to run most of them on that passage only." }),
+    menu.sections.map((sec) => /* @__PURE__ */ jsxs9("section", { className: "cl-libsec", children: [
+      /* @__PURE__ */ jsxs9("button", { className: "cl-libhead", "aria-expanded": open === sec.title, onClick: () => toggle(sec.title), children: [
+        /* @__PURE__ */ jsx9("span", { children: sec.title }),
+        /* @__PURE__ */ jsx9("small", { children: sec.items.length })
       ] }),
-      open === sec.title ? /* @__PURE__ */ jsxs7("div", { className: "cl-libbody", children: [
-        sec.detail ? /* @__PURE__ */ jsx7("p", { children: sec.detail }) : null,
-        sec.parts ? sec.parts.map((part) => /* @__PURE__ */ jsxs7("div", { children: [
-          part.title ? /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: part.title }) : null,
+      open === sec.title ? /* @__PURE__ */ jsxs9("div", { className: "cl-libbody", children: [
+        sec.detail ? /* @__PURE__ */ jsx9("p", { children: sec.detail }) : null,
+        sec.parts ? sec.parts.map((part) => /* @__PURE__ */ jsxs9("div", { children: [
+          part.title ? /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: part.title }) : null,
           part.items.map(item)
         ] }, part.title || "first")) : sec.items.map(item)
       ] }) : null
     ] }, sec.title)),
-    /* @__PURE__ */ jsxs7("section", { className: "cl-libsec", children: [
-      /* @__PURE__ */ jsxs7("button", { className: "cl-libhead", "aria-expanded": open === "figures", onClick: () => toggle("figures"), children: [
-        /* @__PURE__ */ jsx7("span", { children: menu.figures.title }),
-        /* @__PURE__ */ jsx7("small", { children: menu.figures.groups.reduce((n, g) => n + g.figures.length, 0) })
+    /* @__PURE__ */ jsxs9("section", { className: "cl-libsec", children: [
+      /* @__PURE__ */ jsxs9("button", { className: "cl-libhead", "aria-expanded": open === "figures", onClick: () => toggle("figures"), children: [
+        /* @__PURE__ */ jsx9("span", { children: menu.figures.title }),
+        /* @__PURE__ */ jsx9("small", { children: menu.figures.groups.reduce((n, g) => n + g.figures.length, 0) })
       ] }),
-      open === "figures" ? /* @__PURE__ */ jsxs7("div", { className: "cl-libbody", children: [
-        /* @__PURE__ */ jsx7("p", { children: menu.figures.detail }),
-        menu.figures.groups.map((g) => /* @__PURE__ */ jsxs7("div", { className: "cl-figgroup", children: [
-          /* @__PURE__ */ jsx7("p", { className: "cl-label2", children: g.focus }),
-          /* @__PURE__ */ jsx7("dl", { className: "cl-figs", children: g.figures.map((f) => /* @__PURE__ */ jsxs7("div", { children: [
-            /* @__PURE__ */ jsx7("dt", { children: f.name }),
-            /* @__PURE__ */ jsxs7("dd", { children: [
+      open === "figures" ? /* @__PURE__ */ jsxs9("div", { className: "cl-libbody", children: [
+        /* @__PURE__ */ jsx9("p", { children: menu.figures.detail }),
+        menu.figures.groups.map((g) => /* @__PURE__ */ jsxs9("div", { className: "cl-figgroup", children: [
+          /* @__PURE__ */ jsx9("p", { className: "cl-label2", children: g.focus }),
+          /* @__PURE__ */ jsx9("dl", { className: "cl-figs", children: g.figures.map((f) => /* @__PURE__ */ jsxs9("div", { children: [
+            /* @__PURE__ */ jsx9("dt", { children: f.name }),
+            /* @__PURE__ */ jsxs9("dd", { children: [
               f.definition,
               " ",
-              /* @__PURE__ */ jsx7("span", { className: "cl-sample", children: f.example })
+              /* @__PURE__ */ jsx9("span", { className: "cl-sample", children: f.example })
             ] })
           ] }, f.name)) }),
-          g.target ? /* @__PURE__ */ jsxs7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => onRun(g.target), children: [
+          g.target ? /* @__PURE__ */ jsxs9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => onRun(g.target), children: [
             "Try ",
             g.focus.toLowerCase(),
             " on this piece"
@@ -7460,14 +8409,14 @@ function LibrarySheet({ targets, onClose, onRun }) {
         ] }, g.focus))
       ] }) : null
     ] }),
-    /* @__PURE__ */ jsx7("div", { className: "cl-row", children: /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }) })
+    /* @__PURE__ */ jsx9("div", { className: "cl-row", children: /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }) })
   ] });
 }
 function GuidanceSheet({ piece, conn, onClose, onVoice, onRun, onHome }) {
-  const [data, setData] = useState3(null);
-  const [err, setErr] = useState3(null);
-  const [edit, setEdit] = useState3(null);
-  const [add, setAdd] = useState3({ section: "voice", text: "" });
+  const [data, setData] = useState5(null);
+  const [err, setErr] = useState5(null);
+  const [edit, setEdit] = useState5(null);
+  const [add, setAdd] = useState5({ section: "voice", text: "" });
   const load = async () => {
     try {
       setData(await rest("/guidance"));
@@ -7476,7 +8425,7 @@ function GuidanceSheet({ piece, conn, onClose, onVoice, onRun, onHome }) {
       setErr(errorOf(e).detail);
     }
   };
-  useEffect4(() => {
+  useEffect6(() => {
     load();
   }, []);
   async function save(id, body) {
@@ -7498,66 +8447,66 @@ function GuidanceSheet({ piece, conn, onClose, onVoice, onRun, onHome }) {
     }
   }
   const rules2 = data ? data.rules : [];
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet", role: "dialog", "aria-label": "Your guidance", children: [
-    /* @__PURE__ */ jsx7("h2", { children: "Your guidance" }),
-    /* @__PURE__ */ jsx7("p", { children: "Rules you keep go to the editor on every pass and win over its own habits. A proposed rule is used only after you keep it, and you can remove any rule." }),
-    err && /* @__PURE__ */ jsxs7("p", { className: "cl-status", children: [
-      /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-      /* @__PURE__ */ jsx7("span", { children: err })
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet", role: "dialog", "aria-label": "Your guidance", children: [
+    /* @__PURE__ */ jsx9("h2", { children: "Your guidance" }),
+    /* @__PURE__ */ jsx9("p", { children: "Rules you keep go to the editor on every pass and win over its own habits. A proposed rule is used only after you keep it, and you can remove any rule." }),
+    err && /* @__PURE__ */ jsxs9("p", { className: "cl-status", children: [
+      /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+      /* @__PURE__ */ jsx9("span", { children: err })
     ] }),
-    !data && !err && /* @__PURE__ */ jsx7("p", { children: "Loading" }),
-    data && (rules2.length ? Object.keys(SECTION_LABEL).filter((sec) => rules2.some((r) => r.section === sec)).map((sec) => /* @__PURE__ */ jsxs7("div", { children: [
-      /* @__PURE__ */ jsx7("h3", { children: SECTION_LABEL[sec] }),
-      /* @__PURE__ */ jsx7("div", { className: "cl-rules", children: rules2.filter((r) => r.section === sec).map((r) => edit && edit.id === r.id ? /* @__PURE__ */ jsxs7("div", { className: "cl-ruleitem", children: [
-        /* @__PURE__ */ jsx7("textarea", { className: "cl-rule", "aria-label": "Edit the rule", rows: 2, value: edit.text, onChange: (e) => setEdit({ id: r.id, text: e.target.value }) }),
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: () => save(r.id, { text: edit.text }), children: "Save" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: () => setEdit(null), children: "Cancel" })
+    !data && !err && /* @__PURE__ */ jsx9("p", { children: "Loading" }),
+    data && (rules2.length ? Object.keys(SECTION_LABEL).filter((sec) => rules2.some((r) => r.section === sec)).map((sec) => /* @__PURE__ */ jsxs9("div", { children: [
+      /* @__PURE__ */ jsx9("h3", { children: SECTION_LABEL[sec] }),
+      /* @__PURE__ */ jsx9("div", { className: "cl-rules", children: rules2.filter((r) => r.section === sec).map((r) => edit && edit.id === r.id ? /* @__PURE__ */ jsxs9("div", { className: "cl-ruleitem", children: [
+        /* @__PURE__ */ jsx9("textarea", { className: "cl-rule", "aria-label": "Edit the rule", rows: 2, value: edit.text, onChange: (e) => setEdit({ id: r.id, text: e.target.value }) }),
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: () => save(r.id, { text: edit.text }), children: "Save" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: () => setEdit(null), children: "Cancel" })
         ] })
-      ] }, r.id) : /* @__PURE__ */ jsxs7("div", { className: "cl-ruleitem", children: [
-        /* @__PURE__ */ jsx7("p", { children: r.text }),
-        r.evidence ? /* @__PURE__ */ jsxs7("p", { className: "cl-reason", children: [
+      ] }, r.id) : /* @__PURE__ */ jsxs9("div", { className: "cl-ruleitem", children: [
+        /* @__PURE__ */ jsx9("p", { children: r.text }),
+        r.evidence ? /* @__PURE__ */ jsxs9("p", { className: "cl-reason", children: [
           "From your words: ",
-          /* @__PURE__ */ jsxs7("span", { className: "cl-sample", children: [
+          /* @__PURE__ */ jsxs9("span", { className: "cl-sample", children: [
             "“",
             r.evidence,
             "”"
           ] })
         ] }) : null,
-        /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => setEdit({ id: r.id, text: r.text }), children: "Edit" }),
-          /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: () => save(r.id, { status: "retired" }), children: "Remove" })
+        /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => setEdit({ id: r.id, text: r.text }), children: "Edit" }),
+          /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: () => save(r.id, { status: "retired" }), children: "Remove" })
         ] })
       ] }, r.id)) })
-    ] }, sec)) : /* @__PURE__ */ jsx7("p", { children: "No rules yet. Keep a lesson for next time, build guidance from your voice samples, or write one yourself below." })),
-    data && /* @__PURE__ */ jsxs7(Fragment2, { children: [
-      /* @__PURE__ */ jsx7("h3", { children: "Add a rule of your own" }),
-      /* @__PURE__ */ jsx7("div", { className: "cl-choices", role: "group", "aria-label": "Area", children: Object.entries(SECTION_LABEL).map(([k, l]) => /* @__PURE__ */ jsx7("button", { className: "cl-choice", "aria-pressed": add.section === k, onClick: () => setAdd((a) => ({ ...a, section: k })), children: l }, k)) }),
-      /* @__PURE__ */ jsx7("textarea", { className: "cl-rule", "aria-label": "Your rule", rows: 2, placeholder: "For example: I never open with a question.", value: add.text, onChange: (e) => setAdd((a) => ({ ...a, text: e.target.value })) }),
-      /* @__PURE__ */ jsx7("div", { className: "cl-row", style: { marginTop: 8 }, children: /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: !add.text.trim(), onClick: addRule, children: "Keep this rule" }) }),
-      /* @__PURE__ */ jsx7("h3", { children: "Voice samples" }),
-      data.samples.length ? /* @__PURE__ */ jsx7("ul", { className: "cl-credits", children: data.samples.map((p) => /* @__PURE__ */ jsxs7("li", { children: [
-        /* @__PURE__ */ jsx7("b", { children: p.title || "Untitled" }),
+    ] }, sec)) : /* @__PURE__ */ jsx9("p", { children: "No rules yet. Keep a lesson for next time, build guidance from your voice samples, or write one yourself below." })),
+    data && /* @__PURE__ */ jsxs9(Fragment3, { children: [
+      /* @__PURE__ */ jsx9("h3", { children: "Add a rule of your own" }),
+      /* @__PURE__ */ jsx9("div", { className: "cl-choices", role: "group", "aria-label": "Area", children: Object.entries(SECTION_LABEL).map(([k, l]) => /* @__PURE__ */ jsx9("button", { className: "cl-choice", "aria-pressed": add.section === k, onClick: () => setAdd((a) => ({ ...a, section: k })), children: l }, k)) }),
+      /* @__PURE__ */ jsx9("textarea", { className: "cl-rule", "aria-label": "Your rule", rows: 2, placeholder: "For example: I never open with a question.", value: add.text, onChange: (e) => setAdd((a) => ({ ...a, text: e.target.value })) }),
+      /* @__PURE__ */ jsx9("div", { className: "cl-row", style: { marginTop: 8 }, children: /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", disabled: !add.text.trim(), onClick: addRule, children: "Keep this rule" }) }),
+      /* @__PURE__ */ jsx9("h3", { children: "Voice samples" }),
+      data.samples.length ? /* @__PURE__ */ jsx9("ul", { className: "cl-credits", children: data.samples.map((p) => /* @__PURE__ */ jsxs9("li", { children: [
+        /* @__PURE__ */ jsx9("b", { children: p.title || "Untitled" }),
         " · ",
         plural3(p.words, "word", "words")
-      ] }, p.id)) }) : /* @__PURE__ */ jsx7("p", { children: "None yet. Mark a piece you wrote yourself as a voice sample; the voice check compares other pieces with it." }),
-      piece && !piece.local ? /* @__PURE__ */ jsx7("div", { className: "cl-row", style: { marginTop: 8 }, children: /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: conn !== "ok", onClick: async () => {
+      ] }, p.id)) }) : /* @__PURE__ */ jsx9("p", { children: "None yet. Mark a piece you wrote yourself as a voice sample; the voice check compares other pieces with it." }),
+      piece && !piece.local ? /* @__PURE__ */ jsx9("div", { className: "cl-row", style: { marginTop: 8 }, children: /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", disabled: conn !== "ok", onClick: async () => {
         await onVoice();
         setTimeout(load, 300);
       }, children: piece.voice ? "Stop using this piece as a sample" : "Use this piece as a voice sample" }) }) : null
     ] }),
-    /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", disabled: !data || !data.samples.length, onClick: () => onRun("method:onboarding"), children: "Build your writing guidance" }),
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "ghost", onClick: onHome, children: "Set up a writing home" })
+    /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", onClick: onClose, children: "Close" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", disabled: !data || !data.samples.length, onClick: () => onRun("method:onboarding"), children: "Build your writing guidance" }),
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "ghost", onClick: onHome, children: "Set up a writing home" })
     ] })
   ] });
 }
 function HomeSheet({ conn, onClose, flush }) {
-  const [plan, setPlan] = useState3(null);
-  const [done, setDone] = useState3(null);
-  const [err, setErr] = useState3(null);
-  const [busy, setBusy] = useState3(false);
+  const [plan, setPlan] = useState5(null);
+  const [done, setDone] = useState5(null);
+  const [err, setErr] = useState5(null);
+  const [busy, setBusy] = useState5(false);
   const load = async () => {
     try {
       await flush();
@@ -7568,7 +8517,7 @@ function HomeSheet({ conn, onClose, flush }) {
       setErr(x.offline ? "The Clearing's saving is off, so the writing home can't be set up yet." : x.detail);
     }
   };
-  useEffect4(() => {
+  useEffect6(() => {
     load();
   }, []);
   async function go() {
@@ -7583,55 +8532,55 @@ function HomeSheet({ conn, onClose, flush }) {
     setBusy(false);
   }
   const shown2 = plan ? plan.files.slice(0, 8) : [];
-  return /* @__PURE__ */ jsxs7("div", { className: "cl-sheet", role: "dialog", "aria-label": "Set up a writing home", children: [
-    /* @__PURE__ */ jsx7("h2", { children: "Set up a writing home" }),
-    /* @__PURE__ */ jsx7("p", { children: "A folder of plain files: your guidance, your voice samples and your pieces as they are today. You can open it in any editor or hand it to another tool. Files already there are never changed. Built in, no AI needed." }),
-    err && /* @__PURE__ */ jsxs7("p", { className: "cl-status", children: [
-      /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-      /* @__PURE__ */ jsx7("span", { children: err })
+  return /* @__PURE__ */ jsxs9("div", { className: "cl-sheet", role: "dialog", "aria-label": "Set up a writing home", children: [
+    /* @__PURE__ */ jsx9("h2", { children: "Set up a writing home" }),
+    /* @__PURE__ */ jsx9("p", { children: "A folder of plain files: your guidance, your voice samples and your pieces as they are today. You can open it in any editor or hand it to another tool. Files already there are never changed. Built in, no AI needed." }),
+    err && /* @__PURE__ */ jsxs9("p", { className: "cl-status", children: [
+      /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+      /* @__PURE__ */ jsx9("span", { children: err })
     ] }),
-    !plan && !err && /* @__PURE__ */ jsx7("p", { children: "Loading" }),
-    plan && !done && /* @__PURE__ */ jsxs7(Fragment2, { children: [
-      /* @__PURE__ */ jsx7("h3", { children: "The plan" }),
-      /* @__PURE__ */ jsxs7("p", { children: [
+    !plan && !err && /* @__PURE__ */ jsx9("p", { children: "Loading" }),
+    plan && !done && /* @__PURE__ */ jsxs9(Fragment3, { children: [
+      /* @__PURE__ */ jsx9("h3", { children: "The plan" }),
+      /* @__PURE__ */ jsxs9("p", { children: [
         plan.create ? `${plural3(plan.create, "file", "files")} to create` : "Nothing new to create",
         plan.keep ? `, ${plan.keep === 1 ? "1 file already there that stays as it is" : `${plan.keep} files already there that stay as they are`}` : "",
         "."
       ] }),
-      /* @__PURE__ */ jsx7("div", { className: "cl-versions", children: shown2.map((f) => /* @__PURE__ */ jsxs7("div", { className: "cl-version", children: [
-        /* @__PURE__ */ jsx7("b", { children: f.path }),
-        /* @__PURE__ */ jsx7("span", { children: f.status === "create" ? "Will be created" : "Already there, kept as it is" })
+      /* @__PURE__ */ jsx9("div", { className: "cl-versions", children: shown2.map((f) => /* @__PURE__ */ jsxs9("div", { className: "cl-version", children: [
+        /* @__PURE__ */ jsx9("b", { children: f.path }),
+        /* @__PURE__ */ jsx9("span", { children: f.status === "create" ? "Will be created" : "Already there, kept as it is" })
       ] }, f.path)) }),
-      plan.files.length > shown2.length ? /* @__PURE__ */ jsxs7("p", { style: { marginTop: 8 }, children: [
+      plan.files.length > shown2.length ? /* @__PURE__ */ jsxs9("p", { style: { marginTop: 8 }, children: [
         "And ",
         plural3(plan.files.length - shown2.length, "more file", "more files"),
         "."
       ] }) : null
     ] }),
-    done && /* @__PURE__ */ jsxs7(Fragment2, { children: [
-      /* @__PURE__ */ jsx7("h3", { children: "Done" }),
-      /* @__PURE__ */ jsxs7("p", { children: [
+    done && /* @__PURE__ */ jsxs9(Fragment3, { children: [
+      /* @__PURE__ */ jsx9("h3", { children: "Done" }),
+      /* @__PURE__ */ jsxs9("p", { children: [
         done.created.length ? `Created ${plural3(done.created.length, "file", "files")}.` : "No new files were needed.",
         done.kept.length ? done.kept.length === 1 ? " 1 file was already there and stays as you left it." : ` ${done.kept.length} files were already there and stay as you left them.` : ""
       ] }),
-      done.failed.length ? /* @__PURE__ */ jsxs7("p", { className: "cl-status", children: [
-        /* @__PURE__ */ jsx7(Icon2, { name: "alert" }),
-        /* @__PURE__ */ jsxs7("span", { children: [
+      done.failed.length ? /* @__PURE__ */ jsxs9("p", { className: "cl-status", children: [
+        /* @__PURE__ */ jsx9(Icon2, { name: "alert" }),
+        /* @__PURE__ */ jsxs9("span", { children: [
           plural3(done.failed.length, "file", "files"),
           " could not be written: ",
           done.failed.slice(0, 4).join(", "),
           ". Check that the disk has room, then set it up again."
         ] })
       ] }) : null,
-      /* @__PURE__ */ jsxs7("p", { children: [
+      /* @__PURE__ */ jsxs9("p", { children: [
         "The folder: ",
         done.folder
       ] })
     ] }),
-    /* @__PURE__ */ jsxs7("div", { className: "cl-row", children: [
-      plan && !done ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "primary", disabled: busy || conn !== "ok" || !plan.create, onClick: go, children: busy ? "Setting it up" : "Set it up" }) : null,
-      (done || plan && !plan.create) && api && api.os && api.os.revealPath ? /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": done ? "primary" : "ghost", onClick: () => api.os.revealPath((done || plan).folder), children: "Show the folder" }) : null,
-      /* @__PURE__ */ jsx7("button", { className: "cl-btn", "data-v": "link", onClick: onClose, children: "Close" })
+    /* @__PURE__ */ jsxs9("div", { className: "cl-row", children: [
+      plan && !done ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "primary", disabled: busy || conn !== "ok" || !plan.create, onClick: go, children: busy ? "Setting it up" : "Set it up" }) : null,
+      (done || plan && !plan.create) && api && api.os && api.os.revealPath ? /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": done ? "primary" : "ghost", onClick: () => api.os.revealPath((done || plan).folder), children: "Show the folder" }) : null,
+      /* @__PURE__ */ jsx9("button", { className: "cl-btn", "data-v": "link", onClick: onClose, children: "Close" })
     ] })
   ] });
 }
@@ -7640,7 +8589,7 @@ function HomeSheet({ conn, onClose, flush }) {
 var SCENE_LIGHT = "var(--cl-img-snow,none)";
 var SCENE_MARSH = "var(--cl-img-marsh,none)";
 var SCENE_DARK = "var(--cl-img-tide,none)";
-var CSS5 = `
+var CSS7 = `
 @font-face{font-family:"Clearing Caslon";src:url(${FONT_REGULAR}) format("woff2");font-weight:400 700;font-style:normal;font-display:block}
 @font-face{font-family:"Clearing Caslon";src:url(${FONT_ITALIC}) format("woff2");font-weight:400 700;font-style:italic;font-display:block}
 .cl-room{
@@ -7886,6 +8835,7 @@ var CSS5 = `
 .cl-askrow{display:flex;gap:8px;align-items:stretch}
 .cl-askrow .cl-ask{flex:1;min-width:0}
 .cl-askrow .cl-ask > span:not(.cl-kbd){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-ask[data-drafting]{cursor:default}
 .cl-mic{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:38px;padding:0 10px;font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;color:inherit;background:none;border:0;border-bottom:1px solid var(--cl-stroke);border-radius:0;cursor:pointer}
 .cl-mic:hover{background:var(--cl-wash)}
 .cl-mic[data-phase=recording]{color:var(--cl-accent);border-bottom-color:var(--cl-accent)}
@@ -8090,7 +9040,7 @@ var CSS5 = `
 `;
 
 // desktop/src/plugin.js
-var CSS6 = CSS5 + CSS + CSS2 + CSS3 + CSS4;
+var CSS8 = CSS7 + CSS + CSS2 + CSS3 + CSS4 + CSS6 + CSS5;
 var PLUGIN_ID = "clearing";
 var ROUTE = "/clearing";
 var plugin_default = {
@@ -8098,7 +9048,7 @@ var plugin_default = {
   name: "The Clearing",
   register(ctx) {
     bindContext(ctx);
-    installStyles(ctx, PLUGIN_ID, CSS6);
+    installStyles(ctx, PLUGIN_ID, CSS8);
     const go = (command) => () => {
       host3.navigate(ROUTE);
       if (command) setTimeout(() => $command.set(command), 60);
@@ -8108,7 +9058,7 @@ var plugin_default = {
       route: ROUTE,
       label: "The Clearing",
       codicon: "edit",
-      render: () => jsx8(Room, {}),
+      render: () => jsx10(Room, {}),
       palette: [
         { id: "clearing.open", label: "Open The Clearing", detail: () => "Your writing room", keywords: ["write", "writing", "draft", "essay", "editor"], run: go(null) },
         { id: "clearing.quick", contributionId: "quick", label: "Quick check this piece", detail: () => "The Clearing, built in, no AI needed", keywords: ["clearing", "hedges", "filler", "check"], run: go("quick") },

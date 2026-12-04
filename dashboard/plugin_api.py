@@ -45,7 +45,7 @@ def _load_package():
 
 store, library, gateway, docx, home, workflows, pdf, intake, dictation, runtime = _load_package()
 _log = logging.getLogger("hermes.plugins.clearing")
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 
 EDITOR = gateway.Editor()  # PluginLlm is created on first use, inside Hermes
 router = APIRouter()
@@ -53,6 +53,7 @@ _jobs: dict[str, asyncio.Task] = {}
 
 
 _RETRY = "The Clearing couldn't do that. Try again."
+DRAFTING_NOW = "You are drafting, so the editor stays quiet. Press I'm done to see its read."
 
 
 def _plain(e, fallback=_RETRY) -> str:
@@ -640,6 +641,8 @@ async def post_pass(body: dict):
     try:
         b = _body(body)
         piece = store.get_piece(b.get("piece_id"))
+        if piece["drafting"]:
+            raise ValueError(DRAFTING_NOW)
         running = store.running_pass(piece["id"])
         if running:
             if running["id"] in _jobs:
@@ -705,6 +708,8 @@ async def post_coach(body: dict):
     try:
         b = _body(body)
         piece = store.get_piece(b.get("piece_id"))
+        if piece["drafting"]:
+            raise ValueError(DRAFTING_NOW)
         text = b.get("body") if isinstance(b.get("body"), str) else piece["body"]
         quote = b.get("quote") if isinstance(b.get("quote"), str) else ""
         if not quote.strip() or library.anchor(text, quote) is None:
@@ -876,6 +881,80 @@ async def post_decisions(piece_id: str, body: dict):
     try:
         items = _body(body).get("items")
         return {"saved": store.add_decisions(piece_id, items if isinstance(items, list) else [])}
+    except Exception as e:
+        _fail(e)
+
+
+# ---------- drafting mode, keepers and practice (0.2) ----------
+@router.post("/pieces/{piece_id}/drafting")
+async def post_drafting(piece_id: str, body: dict):
+    """``on``: True starts drafting (no marks, no editor); False says the writer is done, saving the ``title`` and
+    ``body`` sent and keeping a "Done drafting" version first."""
+    try:
+        b = _body(body)
+        return store.set_drafting(piece_id, bool(b.get("on")), b.get("title") if isinstance(b.get("title"), str) else None,
+                                  b.get("body") if isinstance(b.get("body"), str) else None)
+    except Exception as e:
+        _fail(e)
+
+
+@router.get("/keepers")
+async def get_keepers():
+    try:
+        return {"keepers": store.list_keepers(), "max": store.MAX_KEEPER}
+    except Exception as e:
+        _fail(e)
+
+
+@router.post("/keepers")
+async def post_keeper(body: dict):
+    try:
+        b = _body(body)
+        return store.add_keeper(b.get("text"), b.get("piece_id") or None)
+    except Exception as e:
+        _fail(e)
+
+
+@router.post("/keepers/{keeper_id}/remove")
+async def post_keeper_remove(keeper_id: str):
+    try:
+        store.remove_keeper(keeper_id)
+        return {"keepers": store.list_keepers()}
+    except Exception as e:
+        _fail(e)
+
+
+@router.get("/drills")
+async def get_drills():
+    try:
+        return {"drills": store.list_drills()}
+    except Exception as e:
+        _fail(e)
+
+
+@router.post("/drills")
+async def post_drill(body: dict):
+    try:
+        b = _body(body)
+        return store.add_drill(b.get("kind"), b.get("status") or "open", b.get("data"), b.get("piece_id") or None)
+    except Exception as e:
+        _fail(e)
+
+
+@router.post("/drills/{drill_id}")
+async def post_drill_update(drill_id: str, body: dict):
+    try:
+        b = _body(body)
+        return store.update_drill(drill_id, b.get("status") or "open", b.get("data"))
+    except Exception as e:
+        _fail(e)
+
+
+@router.post("/drills/{drill_id}/remove")
+async def post_drill_remove(drill_id: str):
+    try:
+        store.remove_drill(drill_id)
+        return {"drills": store.list_drills()}
     except Exception as e:
         _fail(e)
 

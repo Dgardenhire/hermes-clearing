@@ -28,11 +28,11 @@ const sample = await (await fetch(LONG ? './long.json' : '../library/sample.json
 const OPPS = await (await fetch('./opps-fixtures.json')).json()
 const now = () => Date.now() / 1000
 const words = s => (s.trim() ? s.trim().split(/\s+/).length : 0)
-const db = { pieces: {}, versions: [], passes: {}, seq: 0, decisions: [], picture: null }
+const db = { pieces: {}, versions: [], passes: {}, seq: 0, decisions: [], picture: null, keepers: [], drills: [] }
 const settings = { suggestions: q.get('suggestions') !== 'off' }
 const id = () => `h${++db.seq}`
 function addPiece(title, body, extra = {}) {
-  const p = { id: id(), title, body, created: now() - 86400 * 3, updated: now() - 600, trashed: null, finished_version: null, sample: false, ...extra }
+  const p = { id: id(), title, body, created: now() - 86400 * 3, updated: now() - 600, trashed: null, finished_version: null, sample: false, drafting: false, ...extra }
   db.pieces[p.id] = p
   return p
 }
@@ -286,6 +286,27 @@ function fakeRest(path, opts = {}) {
       r = { ...p, status: 'running', result: { ...p.result, options: p.result.options.slice(0, p.polls) } }
     } else r = p
   }
+  // 0.2: Draft first, Keepers and Practice (dashboard/plugin_api.py routes, store.py rules)
+  else if ((r = m(/^\/pieces\/(\w+)\/drafting$/))) {
+    const p = db.pieces[r[1]]
+    if (body.on) p.drafting = true
+    else { if (body.title != null) p.title = body.title; if (body.body != null) p.body = body.body; if (p.drafting) db.versions.push({ id: id(), piece_id: p.id, title: p.title, body: p.body, reason: 'drafted', created: now() }); p.drafting = false; p.updated = now() }
+    r = meta(p)
+  }
+  else if (path === '/keepers' && method === 'GET') r = { keepers: db.keepers, max: 1200 }
+  else if (path === '/keepers') {
+    const text = String(body.text || '').split(/\s+/).filter(Boolean).join(' ')
+    if (!text) return Promise.reject(new Error('400: {"detail":"Select a sentence first, then keep it."}'))
+    if (db.keepers.some(k => k.text.toLowerCase() === text.toLowerCase())) return Promise.reject(new Error('400: {"detail":"You already keep that sentence."}'))
+    const from = body.piece_id && db.pieces[body.piece_id]
+    r = { id: id(), text, piece_id: from ? from.id : null, piece_title: from ? (from.title || 'Untitled') : '', created: now(), words: text.split(' ').length }
+    db.keepers.unshift(r)
+  }
+  else if ((r = m(/^\/keepers\/(\w+)\/remove$/))) { db.keepers = db.keepers.filter(k => k.id !== r[1]); r = { keepers: db.keepers } }
+  else if (path === '/drills' && method === 'GET') r = { drills: db.drills }
+  else if (path === '/drills') { r = { id: id(), kind: body.kind, status: body.status || 'open', data: body.data, piece_id: body.piece_id || null, created: now(), updated: now() }; db.drills.unshift(r) }
+  else if ((r = m(/^\/drills\/(\w+)\/remove$/))) { db.drills = db.drills.filter(d => d.id !== r[1]); r = { drills: db.drills } }
+  else if ((r = m(/^\/drills\/(\w+)$/))) { const d = db.drills.find(x => x.id === r[1]); Object.assign(d, { status: body.status || 'open', data: body.data, updated: now() }); r = d }
   else return Promise.reject(new Error(`404: {"detail":"Not Found"}`))
   return new Promise(res => setTimeout(() => res(JSON.parse(JSON.stringify(r))), 20))
 }
@@ -326,6 +347,15 @@ if (q.get('look')) store.set('look', JSON.stringify({ size: 'large', contrast: '
 // kept=1: the room's first screen from an earlier open is in the storage (desktop/src/boot.js); with slow=<ms> the
 // backend's GET /state answers that late, so a screenshot shows what the room draws before it does.
 if (q.get('kept')) store.set('boot', JSON.stringify({ v: 1, at: Date.now(), current: { ...meta(current), body: current.body }, pieces: Object.values(db.pieces).filter(p => !p.trashed).map(meta), trash: 1, settings: {} }))
+if (/^keep/.test(STATE)) { // a few sentences kept from earlier pieces, for the Keepers screens
+  const at = (m, d) => new Date(2026, m - 1, d, 12).getTime() / 1000
+  db.keepers.push(
+    { id: id(), text: 'Nobody counted the people standing in the hall, and the minutes say the room was quiet.', piece_id: zoning.id, piece_title: 'Notes on the zoning hearing', created: at(12, 3), words: 16 },
+    { id: id(), text: 'You were nine and furious about the canoe, and I still have the paddle.', piece_id: null, piece_title: 'Letter to my sister', created: at(12, 1), words: 14 },
+    { id: id(), text: 'A man named Arturo printed the same résumé four times, and the shelter address changed on every copy.', piece_id: null, piece_title: 'Council letter', created: at(11, 18), words: 17 },
+    { id: id(), text: 'The bus is white with a green stripe, and it smells like a school year.', piece_id: null, piece_title: '', created: at(10, 9), words: 14 },
+  )
+}
 window.__store = store // what the page keeps in ctx.storage, for checks
 plugin.register(ctx)
 const page = ctx.registered.find(c => c.id === 'page')
@@ -489,6 +519,54 @@ async function script() {
     await askFor('make the ending land harder', s !== 'askown'); await wait(300)
   }
   if (s === 'askctx') { const ta = document.querySelector('.cl-body'), at = ta.value.indexOf('The budget memo calls it a modest efficiency.'); ta.focus({ preventScroll: true }); ta.setSelectionRange(at, at + 45); await askFor('', false) }
+  // 0.2: Draft first, Practice and Keepers
+  const appendText = text => { const ta = document.querySelector('.cl-body'); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); type(ta, `${ta.value}\n\n${text}`) }
+  const menuItem = async name => { await click('The room nobody counts'); await click(name) }
+  if (s === 'drafting' || s === 'draftdone') {
+    await click('Draft first'); await until(() => document.querySelector('.cl-desk-drafting')); await wait(200)
+    appendText('It is worth noting that the branch has been open six days a week for forty years, and the memo says to cut it to four. I do not know yet what the fifth day was for, but a man named Arturo knew, and basically nobody asked him.')
+    await wait(900)
+    if (s === 'draftdone') { await click("I'm done"); await until(() => document.querySelector('.cl-note')); await wait(500) }
+  }
+  const areaOf = () => document.querySelector('.cl-prac-area')
+  const startDrill = async n => { await menuItem('Practice'); await until(() => document.querySelector('.cl-prac-drill')); if (n >= 0) { [...document.querySelectorAll('.cl-prac-drill .cl-btn')][n].click(); await wait(250) } }
+  if (s === 'practice') await startDrill(-1)
+  if (/^half/.test(s)) {
+    await startDrill(0)
+    if (s !== 'half1') {
+      await click('Use this paragraph'); await until(areaOf)
+      type(areaOf(), 'The memo calls the cut a modest efficiency. Nobody counted the people in the hall.')
+      await wait(150)
+      if (s === 'half3') { await click('Check my version'); await wait(300) }
+    }
+  }
+  if (/^franklin/.test(s)) {
+    await startDrill(1)
+    type(areaOf(), 'The harbor froze before the fishing fleet came home. Wives waited on the breakwater with lanterns, and nobody spoke of the empty slips. By morning the ice had closed the channel, and the priest had run out of prayers that were not about weather.')
+    await wait(150)
+    if (s !== 'franklin1') {
+      await click('Start with notes'); await until(areaOf)
+      type(areaOf(), 'the cold arrives first\nthe women wait, quietly\nthe town is shut in')
+      await wait(100); await click('Hide the passage and rebuild'); await until(areaOf)
+      type(areaOf(), 'The harbor froze. Wives carried lanterns out to the breakwater and waited. The ice closed the channel by morning, and even the priest could not find words for it.')
+      await wait(100); await click('Compare with the passage'); await wait(300)
+    }
+  }
+  if (/^ladder/.test(s)) {
+    await startDrill(2)
+    const steps = ['The county counts checkouts, but a branch is worth the people who come in without a book.', 'The county counts checkouts because checkouts are easy to count. But a branch also holds people who come in for the warm room, the printer, a face that knows their name. None of that shows up in a report, so the report says the branch is dying while the branch is doing its job.']
+    type(areaOf(), steps[0]); await wait(100)
+    if (s !== 'ladder1') { await click('Next step'); await until(areaOf); type(areaOf(), steps[1]); await wait(150) }
+    if (s === 'ladderend') {
+      for (const t of ['A page about a bus and a line of people and a number that cannot see them. '.repeat(5), 'The county counts the checkouts and misses the people who came in for a warm room and a name said back to them.', 'A branch is worth what the report cannot count.']) { await click('Next step'); await until(areaOf); type(areaOf(), t); await wait(100) }
+      await click('See what is left'); await wait(300)
+    }
+  }
+  if (s === 'keepers' || s === 'keepersadd') {
+    await menuItem('Keepers'); await until(() => document.querySelector('.cl-keep-item')); await wait(200)
+  }
+  if (s === 'keepbar') { select('The budget memo calls it a modest efficiency.'); await wait(250) }
+  if (s === 'keepbarclick') { select('The budget memo calls it a modest efficiency.'); await wait(250); await click('Keep'); await wait(300) }
   await wait(s === 'rewriting' ? 0 : 600) // let the last note finish arriving before the screenshot
   document.body.dataset.ready = '1'
 }

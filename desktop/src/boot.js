@@ -14,7 +14,7 @@ export const BOOT_VERSION = 1
 export const MAX_CHARS = 200 * 1024
 export const MAX_LIST = 40 // the title menu shows the six most recent; the rest is room to spare
 
-const PIECE_FIELDS = { id: 'string', title: 'string', body: 'string', created: 'number', updated: 'number', sample: 'boolean', voice: 'boolean', words: 'number' }
+const PIECE_FIELDS = { id: 'string', title: 'string', body: 'string', created: 'number', updated: 'number', sample: 'boolean', voice: 'boolean', drafting: 'boolean', words: 'number' }
 const LIST_FIELDS = { id: 'string', title: 'string', created: 'number', updated: 'number', sample: 'boolean', voice: 'boolean', words: 'number' }
 
 function pick(src, fields) {

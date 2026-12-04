@@ -11,12 +11,15 @@ import { SCENES, USED, joinAt, quotedSource, sceneShown, screen, screenTry, show
 import { POS_LABEL, createThesaurus, normalizeSelection } from './thesaurus.js'
 import { createPassGate } from './gate.js'
 import { Welcome } from './welcome.jsx'
-import { Desk } from './desk.jsx'
+import { Desk, DraftingNote } from './desk.jsx'
 import { ReadProgress, ReadResult } from './read.jsx'
 import { FigureNote, OppsList, TryIt } from './spots.jsx'
 import { figureMarks, oppMarks } from './spots.js'
 import { share as authorShare } from './authorship.js'
-import { readView, sentenceAt } from './surfaces.js'
+import { COPY, readView, sentenceAt } from './surfaces.js'
+import { KeepersSheet } from './keepers.jsx'
+import { keepable } from './keepers.js'
+import { PracticeSheet } from './practice.jsx'
 import { BOOT_KEY, packBoot, readBoot, shownText } from './boot.js'
 import { createSceneLoader, sceneStyle } from './scenes.js'
 import { SCENES as SCENE_FILES } from './assets.gen.js'
@@ -74,6 +77,7 @@ async function rest(path, options) {
 const post = (path, body) => rest(path, { method: 'POST', body: body || {} })
 // A PDF, a link or a recording can take longer than a save: the backend has its own limits for each.
 const postLong = (path, body) => rest(path, { method: 'POST', body: body || {}, timeoutMs: 200000 })
+const IO = { rest, post, errorOf } // what the practice and keepers sheets use to reach the backend
 
 // The dictionary's shards come from the backend, a few at a time, and stay loaded for the session.
 let shardFailed = false
@@ -206,6 +210,8 @@ export function Room() {
   const [welcome, setWelcome] = useState(() => !!(boot && boot.current.sample && !store().get('welcomed', false))) // first open on a fresh profile: the welcome card, alone
   const [sampleRead, setSampleRead] = useState(null) // the stored real read of the sample piece (GET /state)
   const [nums, setNums] = useState([]) // the margin numerals beside the ranked changes
+  const [finishing, setFinishing] = useState(false) // "I'm done" is saving the draft and opening the read
+  const [keepHere, setKeepHere] = useState('') // the sentence at the cursor when Keepers opened
 
   const roomRef = useRef(null), bodyRef = useRef(null), titleRef = useRef(null), mirrorRef = useRef(null)
   const titleBtnRef = useRef(null), marginRef = useRef(null), scrollRef = useRef(null), noteRef = useRef(null), askRef = useRef(null), fileRef = useRef(null)
@@ -600,7 +606,13 @@ export function Room() {
   }
 
   // ---- quick check (no model)
+  // Drafting mode (0.2): while a piece is being drafted nothing reads it. Every way to a mark, a note or a pass stops here
+  // with one plain line, and the backend refuses the same passes on its own.
+  function isDrafting() { return !!(live.current.piece && live.current.piece.drafting) }
+  function quiet() { host.notify && host.notify({ kind: 'info', message: COPY.draft.notice }); return true }
+
   function quickCheck() {
+    if (isDrafting()) return quiet()
     store().set('invited', true)
     const { findings: found, quoted } = instantRead(live.current.body)
     const ms = found.map((f, i) => ({ id: `q${Date.now()}-${i}`, kind: 'finding', status: 'open', start: f.start, end: f.end, quote: f.quote, text: f.issue }))
@@ -610,6 +622,7 @@ export function Room() {
 
   // Quick check on a selected passage only, from the passage tools.
   function quickCheckPassage(start, end) {
+    if (isDrafting()) return quiet()
     const b = live.current.body
     const { findings: found, quoted } = instantRead(b.slice(start, end))
     const ms = found.map((f, i) => ({ id: `q${Date.now()}-${i}`, kind: 'finding', status: 'open', start: start + f.start, end: start + f.end, quote: f.quote, text: f.issue }))
@@ -653,6 +666,7 @@ export function Room() {
 
   async function runTarget(t, opts) {
     setAsk({ open: false, q: '', sel: 0 })
+    if (isDrafting()) return quiet()
     if (t.kind === 'local') return quickCheck()
     if (t.kind === 'home') { setSheet('home'); return }
     if (t.kind === 'wording' && !(opts && opts.selection)) {
@@ -1258,6 +1272,7 @@ export function Room() {
 
   // ---- better words (the dictionary, no model)
   function lookWord(start, end, opts) {
+    if (isDrafting()) return quiet()
     const b = live.current.body
     let s0 = start, e0 = end
     while (s0 < e0 && WORD_EDGE.test(b[s0])) s0++
@@ -1319,7 +1334,7 @@ export function Room() {
 
   function onDouble() {
     const ta = bodyRef.current, c = live.current.card
-    if (!ta || ta.selectionEnd <= ta.selectionStart || (c && BUSY_CARDS.has(c.type))) return
+    if (!ta || isDrafting() || ta.selectionEnd <= ta.selectionStart || (c && BUSY_CARDS.has(c.type))) return
     lookWord(ta.selectionStart, ta.selectionEnd)
   }
 
@@ -1339,7 +1354,7 @@ export function Room() {
   // selection, a next sentence in a gap.
   function openTool() {
     const ta = bodyRef.current, b = live.current.body
-    if (!ta) return
+    if (!ta || isDrafting()) return
     const s = ta.selectionStart, en = ta.selectionEnd
     const kind = toolAt(b, s, en)
     if (kind === 'word') { const w = en > s ? { start: s, end: en } : wordAround(b, s); if (w) lookWord(w.start, w.end); return }
@@ -1347,6 +1362,63 @@ export function Room() {
     if (!live.current.settings.suggestions) { setCard({ type: 'failed', title: 'Suggest a next sentence', message: 'Suggested text is off for this room. Turn it on in The room, in the title menu, to see suggestions.', retry: null }); return }
     live.current.caret = s
     runTarget(TARGETS.find(x => x.id === 'next'), { selection: { start: s, end: s } })
+  }
+
+  // ---- drafting mode, keepers and practice (0.2)
+  // Draft first: the marks, the walk and the open note are cleared and nothing reads the piece until the writer says
+  // they are done. The flag lives on the piece in the backend, so closing the room mid-draft comes back drafting.
+  const startDrafting = () => act(async () => {
+    const p = live.current.piece
+    if (!p || p.local || p.cached || live.current.conn !== 'ok') return
+    clearTimeout(timers.current.save); await flush()
+    const r = await post(`/pieces/${p.id}/drafting`, { on: true })
+    clearInterval(pollRef.current)
+    setMarks([]); setWalk(null); setPreview(null); setCard(null); setMenu(false); setBring(false); setAsk({ open: false, q: '', sel: 0 })
+    live.current.piece = { ...live.current.piece, ...r, drafting: true }
+    setPiece(x => (x && x.id === r.id ? { ...x, ...r, drafting: true } : x))
+    requestAnimationFrame(() => bodyRef.current && bodyRef.current.focus({ preventScroll: true }))
+  })
+  // I'm done: the draft is saved with a "Done drafting" version, the flag comes off, and the Quick check opens on what
+  // was written. The editor model is not asked; that stays the writer's choice.
+  const finishDrafting = () => act(async () => {
+    const p = live.current.piece
+    if (!p || p.local || p.cached || live.current.conn !== 'ok' || !p.drafting) return
+    setFinishing(true)
+    try {
+      clearTimeout(timers.current.save)
+      const r = await post(`/pieces/${p.id}/drafting`, { on: false, title: live.current.title, body: live.current.body })
+      store().remove(`draft:${p.id}`)
+      setSave('saved'); setMenu(false)
+      live.current.piece = { ...live.current.piece, ...r, drafting: false }
+      setPiece(x => (x && x.id === r.id ? { ...x, ...r, drafting: false } : x))
+      setPieces(list => list.map(x => (x.id === r.id ? { ...x, ...r } : x)))
+      quickCheck()
+    } finally { setFinishing(false) }
+  })
+  // Keep, from the selection bar.
+  async function keepSelection(start, end) {
+    const text = live.current.body.slice(start, end), p = live.current.piece
+    setCard(null)
+    try {
+      await post('/keepers', { text, piece_id: p && !p.local ? p.id : undefined })
+      host.notify && host.notify({ kind: 'success', message: 'Kept. Find it under Keepers in the title menu.' })
+    } catch (e) { host.notify && host.notify({ kind: 'info', message: errorOf(e).detail }) }
+  }
+  function openKeepers() {
+    const b = live.current.body, at = live.current.caret
+    const s = at != null ? sentenceAt(b, at) : null
+    setKeepHere(s ? b.slice(s.start, s.end) : '')
+    setMenu(false); setSheet('keepers')
+  }
+  // "Use my version" from Half the length: the paragraph that was practiced is swapped for the shorter one, through the
+  // page's own editing path, so Undo puts it back. If the paragraph has changed since, nothing is replaced.
+  function useShorter(original, mine) {
+    const b = live.current.body, at = b.indexOf(original)
+    if (at < 0 || !String(mine || '').trim()) return { ok: false, message: 'That paragraph has changed since you picked it, so nothing was replaced. Your version is still saved in Practice.' }
+    setSheet(null)
+    insertNative(at, at + original.length, String(mine).trim())
+    host.notify && host.notify({ kind: 'success', message: 'Your shorter version is in the piece. Undo puts the old paragraph back.' })
+    return { ok: true, message: '' }
   }
 
   // ---- pieces
@@ -1547,6 +1619,7 @@ export function Room() {
   // Cmd E is the one shortcut. What is under the cursor decides its first rows: a selected passage gets Rewrite,
   // Tighten and Make it concrete; a word gets Other words; a gap gets a next sentence.
   function openAsk() {
+    if (isDrafting()) return quiet()
     clearTimeout(timers.current.askBlur)
     setMenu(false)
     const ta = bodyRef.current, b = live.current.body
@@ -1680,7 +1753,8 @@ export function Room() {
   }) // eslint-disable-line react-hooks/exhaustive-deps
   const words = wordCount(body) // a suggestion shown in the page isn't in the piece yet, so the count holds still
   const yours = spans.length ? authorShare(body, spans) : null
-  const quickCount = useMemo(() => instantRead(body).findings.length, [body])
+  const drafting = !!(piece && piece.drafting) // Draft first: the page stays clear until the writer says they are done
+  const quickCount = useMemo(() => (drafting ? 0 : instantRead(body).findings.length), [body, drafting])
   const saveLabel = { saved: 'Saved', saving: 'Saving', local: 'Waiting to save', error: 'Not saved yet' }[save]
 
   const note = renderCard()
@@ -1731,11 +1805,11 @@ export function Room() {
               </div>
             ) : (
               <div className="cl-field">
-                {spans.length ? <MarkLayer body={body} marks={spans.map(s => ({ ...s, kind: 'ai', status: 'open' }))} mirrorRef={aiRef} layer="cl-ai" /> : null}
+                {spans.length && !drafting ? <MarkLayer body={body} marks={spans.map(s => ({ ...s, kind: 'ai', status: 'open' }))} mirrorRef={aiRef} layer="cl-ai" /> : null}
                 <MarkLayer body={body} marks={openMarks} active={current && current.id} mirrorRef={mirrorRef} caret={caretAt} />
                 {ticks.length ? <div className="cl-ticks" aria-hidden="true">{ticks.map((t, i) => <i key={i} style={{ top: t.top, height: t.height }} />)}</div> : null}
                 {nums.length ? <div className="cl-nums" aria-hidden="true">{nums.map(x => <b key={x.n} data-on={x.on ? '' : undefined} style={{ top: x.top, left: -26 * (x.col || 0) }}>{x.n}</b>)}</div> : null}
-                <textarea className="cl-body" ref={bodyRef} value={body} aria-label="Your piece" placeholder="Start writing." spellCheck readOnly={kept}
+                <textarea className="cl-body" ref={bodyRef} value={body} aria-label="Your piece" placeholder="Start writing." spellCheck={!drafting} readOnly={kept}
                   onChange={e => { changeBody(e.target.value, 'typing'); if (card && card.type === 'tools') setCard(null) }} onClick={pickAtCaret} onDoubleClick={onDouble} onMouseUp={onPointerUp}
                   onSelect={e => { live.current.caret = e.target.selectionEnd }}
                   onKeyUp={e => { if (e.key.startsWith('Arrow')) pickAtCaret() }} />
@@ -1754,7 +1828,7 @@ export function Room() {
       {narrow && !welcome && (!note || floating) ? <div className="cl-dock cl-deskdock">{desk(false, true)}</div> : null}
       {welcome ? <Welcome onSample={startSample} onNew={() => { closeWelcome(); newPiece() }} onBringIn={() => { closeWelcome(); setBring(true) }} onModelSettings={openSettings} onClose={closeWelcome} /> : null}
 
-      {shape && !narrow && paras.length ? (
+      {shape && !narrow && !drafting && paras.length ? (
         <div className="cl-overlay"><nav className="cl-shape" aria-label="The shape of the piece">
           {(() => {
             const most = Math.max(...paras.map(x => x.words), 1)
@@ -1785,14 +1859,14 @@ export function Room() {
             </div>
           )}
           <div className="cl-askrow">
-            <label className="cl-ask" data-open={ask.open ? '' : undefined} onClick={() => !ask.open && openAsk()}>
+            {drafting ? <div className="cl-ask" data-drafting="" role="status"><span>{COPY.draft.quiet}</span></div> : <label className="cl-ask" data-open={ask.open ? '' : undefined} onClick={() => !ask.open && openAsk()}>
               <Icon name="search" />
               {ask.open
                 ? <input className="cl-askinput" ref={askRef} value={ask.q} placeholder="What do you want help with?" aria-label="Ask for help with this piece"
                     onChange={e => { const q = e.target.value; setAsk(a => ({ ...a, open: true, q, sel: null })) }} onKeyDown={askKeys} onBlur={askBlur} />
                 : <span>Ask for help with this piece</span>}
               <span className="cl-kbd">{MOD}</span>
-            </label>
+            </label>}
             {speech && !speech.ready && rec.phase === 'idle' ? null : <button className="cl-mic" data-phase={rec.phase} aria-pressed={rec.phase === 'recording'} disabled={rec.phase === 'starting' || rec.phase === 'working'}
               aria-label={rec.phase === 'recording' ? 'Stop talking it through' : rec.phase === 'working' ? 'Typing out what you said' : 'Talk it through, at the cursor'}
               title={rec.phase === 'recording' ? 'Stop' : `Talk it through${speechLine ? `. ${speechLine}` : ''}`} onMouseDown={e => e.preventDefault()} onClick={dictate}>
@@ -1802,10 +1876,10 @@ export function Room() {
         </div>
       </div>
 
-      {menu && <TitleMenu pieces={pieces} piece={piece} trash={trash} scene={scene} conn={conn} shape={shape} onVoice={toggleVoice}
+      {menu && <TitleMenu pieces={pieces} piece={piece} trash={trash} scene={scene} conn={conn} shape={shape} onVoice={toggleVoice} onDraft={drafting ? finishDrafting : startDrafting}
         onShape={() => { setShape(v => { store().set('shape', !v); return !v }); setMenu(false) }}
         onNew={newPiece} onOpen={openPiece} onFile={() => pickFile('any')} onTrash={trashPiece}
-        onSheet={s => { setMenu(false); setSheet(s) }} onScene={s => { setScene(s); store().set('scene', s) }} onClose={() => setMenu(false)} />}
+        onSheet={s => { if (s === 'keepers') openKeepers(); else { setMenu(false); setSheet(s) } }} onScene={s => { setScene(s); store().set('scene', s) }} onClose={() => setMenu(false)} />}
       {bring && <BringMenu speech={speech} speechLine={speechLine} onFile={pickFile} onLink={() => { setBring(false); setSheet('link') }} onPaste={() => { setBring(false); setSheet('paste') }} onDictate={dictate} recording={rec.phase !== 'idle'} off={conn !== 'ok'} onClose={() => setBring(false)} />}
       <input type="file" ref={fileRef} accept={ACCEPT.any} style={{ display: 'none' }} onChange={e => { openFile(e.target.files && e.target.files[0]); e.target.value = '' }} />
 
@@ -1820,6 +1894,8 @@ export function Room() {
           {sheet === 'library' && <LibrarySheet targets={roomTargets} onClose={() => setSheet(null)} onRun={t => { setSheet(null); runTarget(t) }} />}
           {sheet === 'guidance' && <GuidanceSheet piece={piece} conn={conn} onClose={() => setSheet(null)} onVoice={toggleVoice} onRun={id => { setSheet(null); runTarget(TARGETS.find(x => x.id === id)) }} onHome={() => setSheet('home')} />}
           {sheet === 'home' && <HomeSheet conn={conn} onClose={() => setSheet(null)} flush={flush} />}
+          {sheet === 'practice' && <PracticeSheet io={IO} piece={piece} body={body} onClose={() => setSheet(null)} onUse={useShorter} />}
+          {sheet === 'keepers' && <KeepersSheet io={IO} piece={piece} here={keepHere} onClose={() => setSheet(null)} />}
           {sheet === 'room' && <RoomSheet scene={scene} look={look} picture={picture} conn={conn} suggestions={settings.suggestions} onSuggestions={setSuggestions} onPicture={setPicture} onScene={chooseScene} onLook={setLookKey} onClose={() => setSheet(null)} />}
         </div>
       )}
@@ -1924,11 +2000,12 @@ export function Room() {
   // ---------------------------------------------------------------- the desk --
   // What the editor can do for this piece, at rest in the margin: Read my piece leads.
   function desk(compact, bar) {
+    if (piece && piece.drafting) return <DraftingNote busy={finishing} onDone={finishDrafting} /> // Draft first: one note and one button in place of the desk
     if (bring) return null // the Bring in menu opens over the margin; two stacked lists both offered Talk it through (Loop 2 critics)
     const reading = !!card && card.type === 'working' && card.pass.kind === 'read'
     return <Desk compact={compact} narrow={!!bar} resting={!card || card.type === 'readresult' || floating} busy={reading} modKey={MOD} quickCount={quickCount}
       methodCount={methodCount} onLibrary={() => { setMenu(false); setSheet('library') }}
-      canRead={conn === 'ok' && !!piece && !piece.local} canAsk canRewrite={settings.suggestions && conn === 'ok' && !!piece && !piece.local} canTalk={!!(speech && speech.ready)} canBringIn
+      canRead={conn === 'ok' && !!piece && !piece.local} canAsk canRewrite={settings.suggestions && conn === 'ok' && !!piece && !piece.local} canTalk={!!(speech && speech.ready)} canBringIn canDraft={conn === 'ok' && !!piece && !piece.local && !piece.cached} onDraft={startDrafting}
       onRead={() => runTarget(TARGETS.find(x => x.id === 'read'))} onFigures={() => runTarget(TARGETS.find(x => x.id === 'figures'))} onOpps={() => runTarget(TARGETS.find(x => x.id === 'opportunities'))} onAsk={openAsk} onRewrite={rewriteHere} onBringIn={() => { setMenu(false); setBring(true) }} onTalk={dictate} onQuick={quickCheck} />
   }
 
@@ -1986,8 +2063,11 @@ export function Room() {
     if (card.type === 'tools') {
       // The selection bar: small, 8 px above the selection's first line.
       const text = body.slice(card.start, card.end)
-      const canAsk = settings.suggestions && conn === 'ok' && piece && !piece.local
+      const canAsk = settings.suggestions && conn === 'ok' && piece && !piece.local && !drafting
       const rw = TARGETS.find(x => x.id === 'rewrite'), sel = { start: card.start, end: card.end }
+      const canKeep = conn === 'ok' && !!piece && !piece.local && !piece.cached && keepable(text).ok
+      const keepBtn = canKeep ? <button className="cl-barbtn" onClick={() => keepSelection(card.start, card.end)}>Keep</button> : null
+      if (drafting) return keepBtn ? <div className="cl-selbar" role="toolbar" aria-label="Tools for your selection">{keepBtn}</div> : null // the editor is quiet; a sentence can still be kept
       return (
         <div className="cl-selbar" role="toolbar" aria-label="Tools for your selection">
           {card.word ? <button className="cl-barbtn" onClick={() => lookWord(card.start, card.end)}>Other words</button> : null}
@@ -1996,6 +2076,7 @@ export function Room() {
             <button className="cl-barbtn" onClick={() => runTarget({ ...rw, title: 'Tighten' }, { selection: sel, move: 'tighter' })}>Tighten</button>
             <button className="cl-barbtn" onClick={() => runTarget({ ...rw, title: 'Make it concrete' }, { selection: sel, move: 'concrete' })}>Make it concrete</button>
           </> : null}
+          {keepBtn}
           <button className="cl-barbtn" onClick={() => { setCard(null); openAsk() }}>Ask</button>
         </div>
       )
@@ -2647,7 +2728,7 @@ function Working({ card, onStop }) {
   )
 }
 
-function TitleMenu({ pieces, piece, trash, scene, conn, shape, onVoice, onShape, onNew, onOpen, onFile, onTrash, onSheet, onScene, onClose }) {
+function TitleMenu({ pieces, piece, trash, scene, conn, shape, onVoice, onDraft, onShape, onNew, onOpen, onFile, onTrash, onSheet, onScene, onClose }) {
   const ref = useRef(null)
   useEffect(() => {
     const away = e => { if (ref.current && !ref.current.contains(e.target) && !(e.target.closest && e.target.closest('.cl-titlebtn'))) onClose() }
@@ -2682,6 +2763,10 @@ function TitleMenu({ pieces, piece, trash, scene, conn, shape, onVoice, onShape,
       <button className="cl-item" role="menuitemcheckbox" aria-checked={!!(piece && piece.voice)} disabled={off || !piece || piece.local} onClick={onVoice}>{piece && piece.voice ? 'Stop using as a voice sample' : 'Use as a voice sample'}</button>
       <button className="cl-item" role="menuitem" disabled={off} onClick={() => onSheet('guidance')}>Your guidance</button>
       <button className="cl-item" role="menuitem" onClick={() => onSheet('library')}>All methods</button>
+      <div className="cl-sep" />
+      <button className="cl-item" role="menuitem" disabled={off || !piece || piece.local || piece.cached} onClick={onDraft}>{piece && piece.drafting ? COPY.draft.done : COPY.desk.draft}</button>
+      <button className="cl-item" role="menuitem" disabled={off} onClick={() => onSheet('practice')}>Practice</button>
+      <button className="cl-item" role="menuitem" disabled={off} onClick={() => onSheet('keepers')}>Keepers</button>
       <div className="cl-sep" />
       <button className="cl-item" role="menuitem" onClick={() => onSheet('room')}>The room</button>
       <button className="cl-item" role="menuitemcheckbox" aria-checked={shape} onClick={onShape}>{shape ? 'Hide the shape' : 'Show the shape'}</button>

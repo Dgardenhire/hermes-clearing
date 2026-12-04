@@ -254,6 +254,7 @@ export const CSS = `
 .cl-askrow{display:flex;gap:8px;align-items:stretch}
 .cl-askrow .cl-ask{flex:1;min-width:0}
 .cl-askrow .cl-ask > span:not(.cl-kbd){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-ask[data-drafting]{cursor:default}
 .cl-mic{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:38px;padding:0 10px;font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;color:inherit;background:none;border:0;border-bottom:1px solid var(--cl-stroke);border-radius:0;cursor:pointer}
 .cl-mic:hover{background:var(--cl-wash)}
 .cl-mic[data-phase=recording]{color:var(--cl-accent);border-bottom-color:var(--cl-accent)}

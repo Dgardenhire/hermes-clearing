@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.0, December 4, 2026
+
+Three new ways to work. Each runs on your computer, and none of them sends anything to a model.
+
+- **Draft first.** Press **Draft first** (on the desk or in the title menu) and the page stays clear: no marks, no
+  notes, no spelling squiggles, no Ask line, and no editor pass can start. A note in the margin holds one button,
+  **I'm done**. Press it and your draft is saved as a version called "Done drafting", the drafting turns off, and the
+  Quick check opens on what you wrote. The editor model is still yours to ask. A draft you leave half done is still a
+  draft when you come back, and the editor refuses with a plain message if something tries to read it.
+- **Practice.** Three short drills in the title menu, each built on a check The Clearing already runs. **Half the
+  length** picks the paragraph the Quick check likes least, asks for it in half the words, then shows the word count
+  against the limit, the Quick check before and after, and which main words you kept or left out, with a button to
+  swap your version into the piece (Undo puts the old paragraph back). **Rebuild a model** is Benjamin Franklin's way
+  of learning from a passage: notes on what each sentence does, the passage hidden, a rewrite from the notes, then the
+  two side by side. **Sentence, paragraph, page** grows an idea out and squeezes it back. A drill saves as you go and
+  can be picked up later from the list on the first screen.
+- **Keepers.** Select a sentence and press **Keep**. Kept sentences stay across every piece, each with the piece it
+  came from and the date, and **Keepers** in the title menu lists them by month, lets you add one by hand, find a word
+  once you keep eight or more, and take one out. They live in the plugin's own data folder, never in a repository.
+  Deleting the piece a sentence came from leaves the sentence and drops the piece's title. Deleting a piece also
+  deletes any practice drills made from it.
+- Your pieces, versions and rules are untouched. Two new tables (`keepers` and `drills`) and one new column
+  (`pieces.drafting`) are added the first time 0.2.0 opens the database.
+
 ## 0.1.1, November 23, 2026
 
 Housekeeping after the catalog review. Nothing you see changes.

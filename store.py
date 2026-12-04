@@ -12,6 +12,8 @@ Tables:
                removed rule is retired, never erased
 - ``decisions`` what the writer did with the editor's suggestions (kept, skipped, chose), evidence for lessons
 - ``meta``     small settings (whether the sample piece was added, the last piece opened)
+- ``keepers``  sentences the writer is proud of, kept across pieces (0.2); removing one erases it
+- ``drills``   the writer's practice drills, finished or still open (0.2): their own words and the numbers measured
 
 Authorship spans (``pieces.spans``, ``versions.spans``) say which characters came from the writer's model: a JSON
 list of ``{start, end, pass_id, kind, model}``. The page (``authorship.js``) moves them as the writer edits; this
@@ -19,10 +21,15 @@ store only keeps them, per piece and per version, and drops any that fall outsid
 
 A piece can be marked as a voice sample (``pieces.voice``): the writer's own words that sound like them.
 
+A piece can be in drafting mode (``pieces.drafting``): the page shows no marks and the editor stays quiet until the
+writer says they are done, which keeps a version and turns the mode off.
+
 "Move to trash" sets ``trashed``; Restore clears it. Only a piece already in the trash can be deleted forever
 (``delete_piece``, ``empty_trash``): that removes the piece, its versions, its pass records and its kept or skipped
 suggestions, with SQLite's secure delete on and the write-ahead log truncated, so the words do not linger in the file.
-Rules the writer kept from that piece stay (they are the writer's, across pieces) but no longer point at it.
+Rules the writer kept from that piece stay (they are the writer's, across pieces) but no longer point at it. So do
+the sentences the writer kept as keepers; they lose the piece's title with the link. Practice drills made from the piece
+go with it.
 """
 
 from __future__ import annotations
@@ -66,13 +73,21 @@ CREATE TABLE IF NOT EXISTS decisions (
   id TEXT PRIMARY KEY, piece_id TEXT NOT NULL, kind TEXT NOT NULL, original TEXT NOT NULL, chosen TEXT NOT NULL,
   choice TEXT NOT NULL, created REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS decisions_piece ON decisions(piece_id, created);
+CREATE TABLE IF NOT EXISTS keepers (
+  id TEXT PRIMARY KEY, text TEXT NOT NULL, piece_id TEXT, piece_title TEXT NOT NULL DEFAULT '', created REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS keepers_created ON keepers(created);
+CREATE TABLE IF NOT EXISTS drills (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL, piece_id TEXT, status TEXT NOT NULL, data TEXT NOT NULL,
+  created REAL NOT NULL, updated REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS drills_updated ON drills(updated);
 """
 COLUMNS = (("pieces", "voice", "INTEGER NOT NULL DEFAULT 0"), ("passes", "step", "TEXT"),
            ("decisions", "model", "TEXT NOT NULL DEFAULT ''"),  # added after 0.1.0
            # Nov 8, lane B: authorship spans per piece and per version; progress, partial results and counts per pass
            ("pieces", "spans", "TEXT NOT NULL DEFAULT '[]'"), ("versions", "spans", "TEXT NOT NULL DEFAULT '[]'"),
            ("passes", "phase", "TEXT"), ("passes", "progress", "TEXT"), ("passes", "counts", "TEXT"),
-           ("passes", "sample", "INTEGER NOT NULL DEFAULT 0"))
+           ("passes", "sample", "INTEGER NOT NULL DEFAULT 0"),
+           ("pieces", "drafting", "INTEGER NOT NULL DEFAULT 0"))  # 0.2: drafting mode
 SECTIONS = ("voice", "style", "audience", "guardrails", "workflow")
 MAX_RULE = 600
 MAX_RULES = 200
@@ -88,7 +103,8 @@ REASONS = {"idle": "Saved while you paused", "changes": "Kept the editor's chang
            "import": "Opened from a file", "rename": "Renamed",
            "word": "Before trying another word", "cut": "Before accepting cuts", "draft": "Your notes, before keeping a draft",
            "flip": "Before keeping a new sentence", "before_changes": "Before applying the editor's changes",
-           "before_opening": "Before keeping a new opening", "suggestion": "Before using a suggestion"}  # "changes" and "opening": older copies, saved after the change
+           "before_opening": "Before keeping a new opening", "suggestion": "Before using a suggestion",
+           "drafted": "Done drafting"}  # "changes" and "opening": older copies, saved after the change
 
 
 class StoreError(RuntimeError):
@@ -211,6 +227,7 @@ def _piece(row, full=True) -> dict:
     d["spans"] = _spans(d.get("spans"))
     d["sample"] = bool(d.get("sample"))
     d["voice"] = bool(d.get("voice"))
+    d["drafting"] = bool(d.get("drafting"))
     d["words"] = len(d["body"].split())
     if not full:
         d.pop("body")
@@ -292,9 +309,10 @@ def restore_piece(piece_id) -> dict:
 
 
 def _purge(c, piece_id) -> None:
-    for table in ("versions", "passes", "decisions"):
+    for table in ("versions", "passes", "decisions", "drills"):
         c.execute(f"DELETE FROM {table} WHERE piece_id=?", (piece_id,))
     c.execute("UPDATE guidance SET piece_id=NULL WHERE piece_id=?", (piece_id,))
+    c.execute("UPDATE keepers SET piece_id=NULL, piece_title='' WHERE piece_id=?", (piece_id,))
     c.execute("DELETE FROM meta WHERE key='last' AND value=?", (json.dumps(piece_id),))
     c.execute("DELETE FROM pieces WHERE id=?", (piece_id,))
 
@@ -429,6 +447,29 @@ def finish_piece(piece_id, title=None, body=None) -> dict:
     v = add_version(piece_id, "finished")
     _write(lambda c: c.execute("UPDATE pieces SET finished_version=? WHERE id=?", (v["id"], str(piece_id))))
     return get_piece(piece_id)
+
+
+# ---------- drafting mode ----------
+def set_drafting(piece_id, on: bool, title=None, body=None) -> dict:
+    """Turn drafting mode on or off for a piece. Turning it on is refused while the editor is reading the piece or
+    when the piece is in the trash. Turning it off saves the words given, keeps a "Done drafting" version and
+    returns the piece without its body."""
+    p = get_piece(piece_id)
+    if p["trashed"]:
+        raise ValueError("This piece is in the trash. Restore it to keep writing.")
+    on = bool(on)
+    if on:
+        if running_pass(p["id"]):
+            raise ValueError("The editor is still reading this piece. Try again when it finishes.")
+        if not p["drafting"]:
+            _write(lambda c: c.execute("UPDATE pieces SET drafting=1 WHERE id=?", (p["id"],)))
+        return _piece_meta(get_piece(p["id"]))
+    if title is not None or body is not None:
+        save_piece(p["id"], title, body)
+    if p["drafting"]:
+        add_version(p["id"], "drafted")
+        _write(lambda c: c.execute("UPDATE pieces SET drafting=0 WHERE id=?", (p["id"],)))
+    return _piece_meta(get_piece(p["id"]))
 
 
 # ---------- passes ----------
@@ -678,6 +719,159 @@ def suggestions_used(piece_id, limit=40) -> list[dict]:
         "ORDER BY created DESC LIMIT ?", (str(piece_id), *kinds, limit))
     return [{"kind": r["kind"], "label": MODEL_TEXT[r["kind"]], "original": r["original"], "chosen": r["chosen"],
              "model": r["model"], "created": r["created"]} for r in rows]
+
+
+# ---------- keepers: sentences the writer is proud of ----------
+MAX_KEEPER = 1200  # characters in one kept sentence
+MAX_KEEPERS = 1000
+
+
+def _keeper(row) -> dict:
+    d = {k: row[k] for k in row.keys()}
+    d["words"] = len(d["text"].split())
+    return d
+
+
+def list_keepers() -> list[dict]:
+    """Every kept sentence, newest first."""
+    return [_keeper(r) for r in db().execute("SELECT * FROM keepers ORDER BY created DESC, rowid DESC")]
+
+
+def add_keeper(text, piece_id=None) -> dict:
+    """Keep a sentence the writer is proud of. The words are the writer's, kept as they are (runs of spaces and line
+    breaks become single spaces). A sentence already kept is refused. The piece's title is kept with it, so the
+    sentence can say where it came from."""
+    text = " ".join(str(text or "").split())
+    if not text:
+        raise ValueError("Select a sentence first, then keep it.")
+    if len(text) > MAX_KEEPER:
+        raise ValueError(f"Keep a sentence or two. A kept line holds at most {MAX_KEEPER:,} characters.")
+    title = ""
+    if piece_id:
+        p = get_piece(piece_id)
+        title = p["title"] or "Untitled"
+        piece_id = p["id"]
+    else:
+        piece_id = None
+    kept = list_keepers()
+    if any(k["text"].lower() == text.lower() for k in kept):
+        raise ValueError("You already keep that sentence.")
+    if len(kept) >= MAX_KEEPERS:
+        raise ValueError(f"You keep {MAX_KEEPERS:,} sentences already. Remove one, then add this.")
+    kid = new_id()
+    _write(lambda c: c.execute("INSERT INTO keepers(id,text,piece_id,piece_title,created) VALUES(?,?,?,?,?)",
+                               (kid, text, piece_id, title, now())))
+    return get_keeper(kid)
+
+
+def get_keeper(keeper_id) -> dict:
+    row = db().execute("SELECT * FROM keepers WHERE id=?", (str(keeper_id),)).fetchone()
+    if row is None:
+        raise LookupError("That kept sentence is no longer here.")
+    return _keeper(row)
+
+
+def remove_keeper(keeper_id) -> int:
+    """Erase a kept sentence, with SQLite's secure delete on so the words do not linger in the file."""
+    k = get_keeper(keeper_id)
+
+    def go(c):
+        c.execute("PRAGMA secure_delete=ON")
+        c.execute("DELETE FROM keepers WHERE id=?", (k["id"],))
+    _write(go)
+    _scrub(db())
+    return 1
+
+
+# ---------- practice drills ----------
+DRILL_KINDS = ("half", "franklin", "ladder")
+DRILL_STATUS = ("open", "done")
+MAX_DRILL_FIELD = 20_000  # characters in any one text the writer wrote or pasted into a drill
+MAX_DRILL_DATA = 80_000  # characters in all of a drill's saved fields together
+MAX_DRILLS = 500
+
+
+def _clean_drill_value(value, depth=0):
+    """A drill's saved fields: plain text, numbers, true or false, lists and small nested records. Text is cut to
+    MAX_DRILL_FIELD; anything else (a function, an object that is not plain) is dropped."""
+    if isinstance(value, bool) or value is None:
+        return value
+    if isinstance(value, (int, float)):
+        return value if value == value and abs(value) < 1e12 else 0
+    if isinstance(value, str):
+        return value.replace("\r\n", "\n")[:MAX_DRILL_FIELD]
+    if depth >= 4:
+        return None
+    if isinstance(value, list):
+        return [_clean_drill_value(v, depth + 1) for v in value[:200]]
+    if isinstance(value, dict):
+        return {str(k)[:40]: _clean_drill_value(v, depth + 1) for k, v in list(value.items())[:60]}
+    return None
+
+
+def _drill(row) -> dict:
+    d = {k: row[k] for k in row.keys()}
+    d["data"] = _json_dict(d.get("data"))
+    return d
+
+
+def _check_drill(kind, status, data):
+    if kind not in DRILL_KINDS:
+        raise ValueError("That is not a practice drill The Clearing knows.")
+    if status not in DRILL_STATUS:
+        raise ValueError("A practice drill is either open or done.")
+    if not isinstance(data, dict):
+        raise ValueError("The practice is missing its words.")
+    data = _clean_drill_value(data)
+    if len(json.dumps(data)) > MAX_DRILL_DATA:
+        raise ValueError("That practice is longer than The Clearing keeps. Use shorter passages.")
+    return data
+
+
+def list_drills(limit=60) -> list[dict]:
+    """The writer's practice, newest first."""
+    rows = db().execute("SELECT * FROM drills ORDER BY updated DESC, rowid DESC LIMIT ?", (int(limit),))
+    return [_drill(r) for r in rows]
+
+
+def get_drill(drill_id) -> dict:
+    row = db().execute("SELECT * FROM drills WHERE id=?", (str(drill_id),)).fetchone()
+    if row is None:
+        raise LookupError("That practice is no longer here.")
+    return _drill(row)
+
+
+def add_drill(kind, status, data, piece_id=None) -> dict:
+    data = _check_drill(kind, status, data)
+    if piece_id:
+        piece_id = get_piece(piece_id)["id"]
+    else:
+        piece_id = None
+    if db().execute("SELECT COUNT(*) FROM drills").fetchone()[0] >= MAX_DRILLS:
+        raise ValueError(f"You keep {MAX_DRILLS} practice drills already. Remove some, then start another.")
+    did, t = new_id(), now()
+    _write(lambda c: c.execute("INSERT INTO drills(id,kind,piece_id,status,data,created,updated) VALUES(?,?,?,?,?,?,?)",
+                               (did, kind, piece_id, status, json.dumps(data), t, t)))
+    return get_drill(did)
+
+
+def update_drill(drill_id, status, data) -> dict:
+    """Replace an open drill's saved words (a drill that is done can still be reopened and resaved)."""
+    d = get_drill(drill_id)
+    data = _check_drill(d["kind"], status, data)
+    _write(lambda c: c.execute("UPDATE drills SET status=?, data=?, updated=? WHERE id=?", (status, json.dumps(data), now(), d["id"])))
+    return get_drill(d["id"])
+
+
+def remove_drill(drill_id) -> int:
+    d = get_drill(drill_id)
+
+    def go(c):
+        c.execute("PRAGMA secure_delete=ON")
+        c.execute("DELETE FROM drills WHERE id=?", (d["id"],))
+    _write(go)
+    _scrub(db())
+    return 1
 
 
 # ---------- the room's settings ----------

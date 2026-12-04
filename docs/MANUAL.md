@@ -13,6 +13,16 @@ Click **The Clearing** in the Hermes sidebar, or press Cmd K (Ctrl K on Windows 
 - The top line fades while you type and comes back when you stop or move the pointer.
 - The word count sits beside the title.
 
+## Draft first
+
+Some days you want to get the words down without anyone reading over your shoulder. Press **Draft first** on the desk, or in the title menu.
+
+- The page clears of marks and notes, the spelling squiggles go off, and the Ask line gives way to a quiet label. The editor, the Quick check and Other words wait.
+- You can still type, talk it through, undo, keep a sentence and finish.
+- A box in the margin says you are drafting and holds one button, **I'm done**.
+- Press **I'm done** and your draft is saved as a version called "Done drafting". The Quick check opens on what you wrote. Nothing goes to your model until you ask the editor for a read.
+- Close the room in the middle of a draft and it is still a draft when you come back.
+
 ## Get a note
 
 There are three ways in.
@@ -69,6 +79,25 @@ You always decide.
 - **Keep a lesson for next time** reads your own revisions to this piece and the suggestions you kept or skipped, and proposes a few narrow rules. **Build your writing guidance** proposes rules from your voice samples. Edit a rule before you keep it, or skip it.
 - **Find the piece across drafts**: choose one to four other pieces. The editor reads them together and names the piece they are trying to become, with the passages that carry it, the gaps and the decisions left to you.
 
+## Practice
+
+Open **Practice** in the title menu. Each drill uses a check The Clearing already has, and runs in your page with no model.
+
+- **Half the length.** It picks the paragraph your Quick check likes least. Say the same thing in half the words. Then you see the word count against the limit, the Quick check's notes before and after, the main words you kept and the ones you left out. **Use my version in the piece** swaps your shorter paragraph in, and Undo puts the old one back.
+- **Rebuild a model.** Paste a passage you admire, or take a paragraph of your own. Write a few words on what each sentence does. The passage is hidden, you write it again from your notes, and the two are set side by side, sentence by sentence.
+- **Sentence, paragraph, page.** Write one idea as a sentence, open it to a paragraph, then a page, then squeeze it back to a paragraph and a sentence. The last screen shows which main words made the whole trip.
+
+A drill saves as you go. Leave in the middle and it waits under **Your practice**, with **Continue**. **Remove** erases it from the saved data.
+
+## Keepers
+
+Select a sentence in your piece and press **Keep** in the bar that appears. Open **Keepers** in the title menu to see them all, newest first, grouped by month, each with the piece it came from.
+
+- Type or paste a sentence in the box and press **Keep it**, or keep the sentence at your cursor.
+- With eight or more kept, a box lets you find a word.
+- **Take out** asks first, then erases the sentence.
+- Kept sentences stay when you delete the piece they came from. The editor never reads them.
+
 ## Your guidance
 
 Title menu, **Your guidance**. The rules you kept, by area (voice, style, audience, guardrails, workflow). The editor reads them on every pass. Edit or remove any rule, or write your own. **Set up a writing home** writes your guidance, voice samples and pieces into a folder of plain files. You see the plan first; a file already in the folder is never changed.
@@ -93,6 +122,7 @@ Click the title in the top line.
 - **New piece**, **Open a file** (.md, .txt, .docx or .pdf) and your five most recent pieces
 - **History**: every saved version of this piece. **Restore** brings one back. What is on the page now is kept as a version first. History also says how many editor passes ran on this piece and about how many words your model read and wrote for them.
 - **The room**: the scene (Snow Light, Quiet Marsh, Night Tide, a plain page, or **Your own picture**: a JPEG, PNG or WebP up to 6 MB, which you can change or remove), larger text, stronger contrast, and **Suggested text** shown or off. Every scene stays your choice in light and dark mode; dark mode only deepens the veil over a light picture.
+- **Draft first** (or **I'm done** while you are drafting), **Practice** and **Keepers**, described above
 - **Show the shape**: one bar per paragraph, with a tick where notes are. Click a bar to go to that paragraph.
 - **Move to trash** and **Trash**: a piece in the trash stays until you restore it or choose **Delete forever** (or **Empty the trash**). Both ask first; a deleted piece, its versions and its editor history cannot be brought back.
 - **Use as a voice sample**: mark a piece you wrote yourself, so the voice check and your guidance can learn from it.

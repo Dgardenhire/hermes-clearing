@@ -17,8 +17,10 @@ import { CSS as DESK_CSS } from './desk.jsx'
 import { CSS as WELCOME_CSS } from './welcome.jsx'
 import { CSS as READ_CSS } from './read.jsx'
 import { CSS as SPOTS_CSS } from './spots.jsx'
+import { CSS as PRACTICE_CSS } from './practice.jsx'
+import { CSS as KEEPERS_CSS } from './keepers.jsx'
 
-const CSS = ROOM_CSS + DESK_CSS + WELCOME_CSS + READ_CSS + SPOTS_CSS
+const CSS = ROOM_CSS + DESK_CSS + WELCOME_CSS + READ_CSS + SPOTS_CSS + PRACTICE_CSS + KEEPERS_CSS
 
 const PLUGIN_ID = 'clearing'
 const ROUTE = '/clearing'

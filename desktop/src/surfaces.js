@@ -30,6 +30,17 @@ export const COPY = {
     talk: 'Talk it through',
     quick: 'Quick check',
     library: 'All methods',
+    draft: 'Draft first',
+  },
+  // Drafting mode (0.2): the page stays clear of marks and notes until the writer says they are done.
+  draft: {
+    title: 'You are drafting',
+    line: 'The page stays clear: no marks, no notes and no editor until you say you are done.',
+    done: "I'm done",
+    working: 'Opening your read',
+    quiet: 'Drafting. The editor is quiet.',
+    notice: "You are drafting, so the editor stays quiet. Press I'm done to see its read.",
+    after: 'When you press I\'m done, the Quick check opens on what you wrote. You can ask the editor for a read whenever you want one.',
   },
   blank: {
     title: 'Start writing, or pick a way in',
@@ -103,6 +114,8 @@ export const ICON = {
   figures: 'M9 11l-6 6v3h9l3-3 M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4',
   opps: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M16.2 7.8l-2.1 6.4-6.4 2.1 2.1-6.4z',
   library: 'M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01',
+  draft: 'M9.9 9.9a3 3 0 1 0 4.2 4.2 M10.7 5.1A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.7 2.7 M6.6 6.6A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6 M2 2l20 20',
+  keep: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
 }
 
 export const plural = (n, one, many) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
@@ -120,7 +133,7 @@ export function quickLabel(n) {
 
 // The desk at rest, top to bottom (and left to right in the narrow bar). A row whose action can't run here is left
 // out rather than shown dead; Read my piece is never left out while it runs.
-export function deskRows({ quickCount = 0, canRead = true, canAsk = true, canRewrite = false, canTalk = false, canBringIn = true, busy = false, modKey = 'Ctrl E', methodCount = 0 } = {}) {
+export function deskRows({ quickCount = 0, canRead = true, canAsk = true, canRewrite = false, canTalk = false, canBringIn = true, canDraft = false, busy = false, modKey = 'Ctrl E', methodCount = 0 } = {}) {
   const rows = []
   // Find figures of speech and Where to add a technique sit beside Read my piece, in its lead; they run only when it can.
   if (canRead || busy) rows.push({ id: 'read', label: COPY.desk.read, short: COPY.desk.read, tight: COPY.desk.read, icon: 'read', primary: true, busy: !!busy, sub: { id: 'panel', label: COPY.desk.panel },
@@ -133,6 +146,8 @@ export function deskRows({ quickCount = 0, canRead = true, canAsk = true, canRew
   if (canRewrite) rows.push({ id: 'rewrite', label: COPY.desk.rewrite, short: COPY.desk.rewrite, tight: 'Rewrite', icon: 'type' })
   if (canBringIn) rows.push({ id: 'bring', label: COPY.desk.bring, short: COPY.desk.bring, tight: COPY.desk.bring, icon: 'bring' })
   if (canTalk) rows.push({ id: 'talk', label: COPY.desk.talk, short: COPY.desk.talk, tight: COPY.desk.talk, icon: 'talk' })
+  // Draft first (0.2): a way to write with the editor quiet. Only when the room can start it; the narrow bar keeps it in the strip.
+  if (canDraft) rows.push({ id: 'draft', label: COPY.desk.draft, short: COPY.desk.draft, tight: COPY.desk.draft, icon: 'draft' })
   const count = Math.max(0, Math.floor(Number(quickCount) || 0))
   rows.push({ id: 'quick', label: quickLabel(count), short: COPY.desk.quick, tight: count ? `${COPY.desk.quick}: ${count.toLocaleString('en-US')}` : COPY.desk.quick, icon: 'quick', count })
   return rows
